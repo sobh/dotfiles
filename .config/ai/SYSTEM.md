@@ -16,3 +16,15 @@
   preserving executable syntax in code examples.
 - For shell scripts or examples, load
   `${XDG_CONFIG_HOME:-~/.config}/ai/skills/shell/SKILL.md`.
+
+## Machines and dotfiles
+
+- Machines run Arch, Void, and OpenBSD. For system setup, prefer tools that
+  work in a plain console without systemd or a desktop environment; name
+  per-OS packages when they differ.
+- Secrets: `pass` with `gpg-agent`; never write secret values to files or
+  command lines. GNOME Keyring is kept only for Chromium.
+- Scheduling: user crontab, tracked at `~/.config/cron/crontab`.
+- `~/dotfiles` is public, and `~/.config` and `~/.local/bin` link into it.
+  Keep work details (employer, work emails, hosts, ticket sites) in untracked,
+  gitignored files; check staged diffs and commit authors for them.
