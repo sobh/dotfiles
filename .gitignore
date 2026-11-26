@@ -14,6 +14,7 @@ lazy-lock.json
 .local/bin/uimp
 .local/bin/w3imp
 .local/share/applications/chrom*
+.local/share/containers
 .local/share/desktop-directories
 .local/share/fonts
 .local/share/icons
@@ -23,3 +24,6 @@ lazy-lock.json
 .local/share/xorg
 .local/share/zathura
 .vim/plugged
+
+# Work-specific sync config (Jira site, account, token command)
+.config/bugwarrior/

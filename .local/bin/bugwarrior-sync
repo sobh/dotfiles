@@ -1,0 +1,121 @@
+#!/bin/sh
+# {{SCRIPT}}
+#
+# Description:
+#   Check Jira credentials, then run `bugwarrior pull` and fail when it logs
+#   errors. bugwarrior exits 0 even when a service worker aborts, and Jira
+#   Cloud answers a bad token as an anonymous user with zero issues, which
+#   bugwarrior would treat as "close every task". The credential check runs
+#   first so a bad or missing token never reaches the pull.
+#
+# Usage:
+#   {{SCRIPT}} [-h|--help] [--] [bugwarrior pull options]
+#
+# Arguments:
+#   bugwarrior pull options  Passed through, e.g. --quiet or --dry-run
+#
+# Options:
+#   -h, --help Show this help message
+#
+# Environment:
+#   JIRA_URL        Jira site, e.g. https://example.atlassian.net
+#   JIRA_USER       Jira account email
+#   JIRA_TOKEN_CMD  Command printing the API token on its first line, e.g.
+#                   pass show jira/api-token. Keep it in step with
+#                   `password` in bugwarrior.toml.
+#   Unset variables are read from the private, untracked file
+#   ${XDG_CONFIG_HOME:-~/.config}/bugwarrior/sync.env (sourced as sh).
+#
+# Requirements:
+#   POSIX sh, sed, basename, grep, mktemp, curl, and bugwarrior; pass with a
+#   gpg-agent holding the passphrase when run unattended (e.g. from cron).
+#   Packages: Arch and Void `pass`, OpenBSD `password-store`; curl is a
+#   package on all three. Install bugwarrior with pip or uv.
+#
+# Exit codes:
+#   0  Sync succeeded with no ERROR or CRITICAL log records
+#   1  Invalid usage, missing settings, or a missing dependency
+#   2  bugwarrior logged ERROR or CRITICAL records
+#   3  Jira token unavailable (e.g. gpg-agent locked) or rejected by Jira
+#   *  Nonzero exit status from bugwarrior itself
+
+usage() {
+	sed -n '2,/^$/s/^#[[:space:]]\{0,1\}//p' "$0" |
+		sed "s/{{SCRIPT}}/$(basename "$0")/g"
+}
+
+# Options: only -h/--help are ours; everything after -- goes to bugwarrior.
+case ${1-} in
+-h | --help)
+	usage
+	exit 0
+	;;
+--)
+	shift
+	;;
+-*)
+	printf 'Unknown option: %s (pass bugwarrior options after --)\n' "$1" >&2
+	usage >&2
+	exit 1
+	;;
+esac
+
+# Settings: the environment wins over the private sync.env file.
+jira_url=${JIRA_URL-}
+jira_user=${JIRA_USER-}
+jira_token_cmd=${JIRA_TOKEN_CMD-}
+settings_file=${XDG_CONFIG_HOME:-$HOME/.config}/bugwarrior/sync.env
+if [ -r "$settings_file" ]; then
+	# shellcheck source=/dev/null
+	. "$settings_file"
+	jira_url=${jira_url:-${JIRA_URL-}}
+	jira_user=${jira_user:-${JIRA_USER-}}
+	jira_token_cmd=${jira_token_cmd:-${JIRA_TOKEN_CMD-}}
+fi
+
+# Validation
+for setting in JIRA_URL:"$jira_url" JIRA_USER:"$jira_user" \
+	JIRA_TOKEN_CMD:"$jira_token_cmd"; do
+	if [ -z "${setting#*:}" ]; then
+		printf '%s is not set (see %s)\n' "${setting%%:*}" "$settings_file" >&2
+		exit 1
+	fi
+done
+
+for command_name in bugwarrior curl; do
+	if ! command -v "$command_name" >/dev/null 2>&1; then
+		printf '%s not found in PATH\n' "$command_name" >&2
+		exit 1
+	fi
+done
+
+# Credential check: the token goes to curl on stdin, never on a command line.
+# A locked gpg-agent makes pass fail here instead of prompting from cron.
+token=$(sh -c "$jira_token_cmd" </dev/null | sed -n 1p)
+if [ -z "$token" ]; then
+	printf 'No Jira token from: %s (gpg-agent locked?)\n' "$jira_token_cmd" >&2
+	exit 3
+fi
+if ! printf 'user = "%s:%s"\n' "$jira_user" "$token" |
+	curl --config - --silent --fail --output /dev/null \
+		--max-time 30 "$jira_url/rest/api/3/myself"; then
+	printf 'Jira rejected the token for %s at %s\n' "$jira_user" "$jira_url" >&2
+	exit 3
+fi
+unset token
+
+# Main workflow: keep bugwarrior's output visible while scanning it.
+log_file=$(mktemp) || exit 1
+trap 'rm -f "$log_file"' EXIT
+
+bugwarrior pull "$@" >"$log_file" 2>&1
+pull_status=$?
+cat "$log_file"
+
+if [ "$pull_status" -ne 0 ]; then
+	exit "$pull_status"
+fi
+if grep -Eq '^(ERROR|CRITICAL):' "$log_file"; then
+	printf 'bugwarrior logged errors; sync failed\n' >&2
+	exit 2
+fi

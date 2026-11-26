@@ -1,0 +1,3 @@
+# Hourly Jira -> Taskwarrior sync; see `bugwarrior-sync --help`.
+PATH=/home/sobh/.local/bin:/usr/local/bin:/usr/bin:/bin
+0 * * * * bugwarrior-sync -- --quiet >>"$HOME/.local/state/bugwarrior-sync.log" 2>&1
