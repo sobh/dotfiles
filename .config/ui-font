@@ -1,0 +1,8 @@
+# UI font, the same in every theme; read by ui-font(1).
+# The size is per host: UI_FONT_SIZE in ~/.config/hosts/<host>/wayland (or
+# xinitrc under X), falling back to ~/.config/hosts/default/.
+# family is a fontconfig name; "systemui" is an alias in fontconfig/fonts.conf.
+family=systemui
+weight=Light
+# Monospace family for terminal-based menus (tmenu)
+mono_family=monospace
