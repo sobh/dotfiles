@@ -1,0 +1,389 @@
+#!/bin/sh
+# {{SCRIPT}}
+#
+# Description:
+#   Switch the desktop theme, Omarchy style: a theme is a directory with a
+#   colors.toml (key = "#rrggbb", plus mode = "dark"|"light"). Setting one
+#   renders every template in $XDG_CONFIG_HOME/theme/templates/<file>.tpl to
+#   $XDG_STATE_HOME/theme/<file>, which the apps include, then reloads them
+#   and sets the wallpaper: the background last chosen for that theme, else
+#   its first one.
+#
+#   Templates use Omarchy's placeholders: {{ key }} for the value and
+#   {{ key_strip }} for it without the leading "#"; {{ theme_name }} is the
+#   theme's name.
+#
+# Usage:
+#   {{SCRIPT}} [-h|--help] [--] list|current|pick|set <name>
+#   {{SCRIPT}} [-h|--help] [--] bg list|current|pick|next|prev|set <file>
+#
+# Arguments:
+#   list           Print the available themes
+#   current        Print the theme in use
+#   pick           Choose a theme with the menu script, then set it
+#   set <name>     Set the theme <name>
+#   bg list        Print the current theme's backgrounds
+#   bg current     Print the wallpaper in use
+#   bg pick        Choose one of the theme's backgrounds with the menu script
+#   bg next, prev  Switch to the theme's next or previous background
+#   bg set <file>  Use any image as the wallpaper
+#
+#   The chosen background is remembered per theme, so setting the theme again
+#   brings it back.
+#
+# Options:
+#   -h, --help Show this help message
+#
+# Environment:
+#   THEME_DIRS      Colon-separated theme directories, first match wins
+#                   (default: $XDG_CONFIG_HOME/theme/themes and
+#                   ~/repos/all/omarchy/themes)
+#   WALLPAPER_DIRS  Colon-separated directories holding a <theme>/ folder of
+#                   backgrounds (default: ~/pictures/wallpapers and
+#                   ~/repos/all/omarchy-themes-backgrounds)
+#
+# Requirements:
+#   POSIX sh, awk, sed; optional: menu (pick, bg pick), swaybg (wallpaper),
+#   waybar, dunstctl
+#
+#   The system's light/dark mode (GTK, editors) is separate: see mode(1).
+#   A theme's own mode only picks foot's light or dark palette.
+#
+# Exit codes:
+#   0  Success or help displayed
+#   1  Invalid usage, unknown theme, a template left unresolved, no theme
+#      set (bg), no backgrounds, or not a file (bg set)
+
+usage() {
+	sed -n '2,/^$/s/^#[[:space:]]\{0,1\}//p' "$0" |
+		sed "s/{{SCRIPT}}/$(basename "$0")/g"
+}
+
+#---- Options ------------------------------------------------------------------
+end_options=false
+for arg; do
+	shift
+	if [ "$end_options" = false ]; then
+		case $arg in
+		--help) arg=-h ;;
+		--) end_options=true ;;
+		esac
+	fi
+	set -- "$@" "$arg"
+done
+while getopts ':h' opt; do
+	case $opt in
+	h)
+		usage
+		exit 0
+		;;
+	*)
+		printf 'Unknown option: -%s\n' "$OPTARG" >&2
+		usage >&2
+		exit 1
+		;;
+	esac
+done
+shift "$((OPTIND - 1))"
+
+command_name=${1:-}
+case $command_name in
+list | current | pick)
+	expected_args=1
+	;;
+set)
+	expected_args=2
+	;;
+bg)
+	case ${2:-} in
+	list | current | pick | next | prev)
+		expected_args=2
+		;;
+	set)
+		expected_args=3
+		;;
+	*)
+		printf 'Unknown bg command: %s\n' "${2:-}" >&2
+		usage >&2
+		exit 1
+		;;
+	esac
+	;;
+'')
+	printf 'Missing command\n' >&2
+	usage >&2
+	exit 1
+	;;
+*)
+	printf 'Unknown command: %s\n' "$command_name" >&2
+	usage >&2
+	exit 1
+	;;
+esac
+if [ "$#" -ne "$expected_args" ]; then
+	printf 'Wrong number of arguments for: %s\n' "$command_name" >&2
+	usage >&2
+	exit 1
+fi
+
+#---- Paths --------------------------------------------------------------------
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/theme
+template_dir=$config_home/theme/templates
+theme_dirs=${THEME_DIRS:-$config_home/theme/themes:$HOME/repos/all/omarchy/themes}
+wallpaper_dirs=${WALLPAPER_DIRS:-$HOME/pictures/wallpapers:$HOME/repos/all/omarchy-themes-backgrounds}
+
+#---- Themes -------------------------------------------------------------------
+# Print each theme name once, the first directory that has it winning.
+list_themes() {
+	printf '%s\n' "$theme_dirs" | tr ':' '\n' |
+		while read -r directory; do
+			for colors_file in "$directory"/*/colors.toml; do
+				[ -f "$colors_file" ] || continue
+				basename "$(dirname "$colors_file")"
+			done
+		done |
+		awk '!seen[$0]++'
+}
+
+# Print the directory of theme $1, or fail.
+find_theme() {
+	printf '%s\n' "$theme_dirs" | tr ':' '\n' |
+		while read -r directory; do
+			if [ -f "$directory/$1/colors.toml" ]; then
+				printf '%s\n' "$directory/$1"
+				exit 0
+			fi
+		done
+}
+
+# Print a sed script that replaces {{ key }} and {{ key_strip }} with the
+# values in colors.toml $1. Only plain values are used (colors, words), so
+# they are safe in a sed replacement; others, such as rgba() lists, are skipped.
+# $2: theme name
+placeholder_script() {
+	awk -v theme_name="$2" '
+		function rule(key, value) {
+			printf "s/{{ *%s *}}/%s/g\n", key, value
+		}
+		BEGIN { rule("theme_name", theme_name) }
+		/^[a-z_][a-z0-9_]* *= *"[#A-Za-z0-9._-]+" *$/ {
+			key = $0
+			sub(/ *=.*/, "", key)
+			value = $0
+			sub(/^[^"]*"/, "", value)
+			sub(/".*/, "", value)
+			stripped = value
+			sub(/^#/, "", stripped)
+			rule(key "_strip", stripped)
+			rule(key, value)
+		}' "$1"
+}
+
+#---- Wallpaper ----------------------------------------------------------------
+# A theme's backgrounds are the images in <dir>/<theme>/ for each directory
+# in $wallpaper_dirs, sorted by name like Omarchy. The wallpaper in use is
+# the link $state_dir/background; the one chosen for each theme is the link
+# $state_dir/backgrounds/<theme>.
+
+# Print the backgrounds of theme $1, one path per line.
+list_backgrounds() {
+	printf '%s\n' "$wallpaper_dirs" | tr ':' '\n' |
+		while read -r directory; do
+			for file in "$directory/$1"/*; do
+				case $file in
+				*.jpg | *.jpeg | *.png | *.webp | *.JPG | *.JPEG | *.PNG | *.WEBP)
+					[ -f "$file" ] && printf '%s\n' "$file"
+					;;
+				esac
+			done
+		done | sort
+}
+
+# Print the theme in use, or fail.
+current_theme() {
+	if [ ! -s "$state_dir/name" ]; then
+		printf 'No theme set: run "theme set <name>" first\n' >&2
+		return 1
+	fi
+	cat "$state_dir/name"
+}
+
+# Print the wallpaper in use, if any.
+current_background() {
+	if [ -L "$state_dir/background" ]; then
+		readlink "$state_dir/background"
+	fi
+}
+
+# Make $2 the wallpaper and remember it for theme $1; restart swaybg on it.
+apply_background() {
+	mkdir -p "$state_dir/backgrounds"
+	ln -sfn "$2" "$state_dir/background"
+	ln -sfn "$2" "$state_dir/backgrounds/$1"
+	if command -v swaybg >/dev/null 2>&1; then
+		pkill -x swaybg
+		nohup swaybg -i "$state_dir/background" -m fill >/dev/null 2>&1 &
+	fi
+}
+
+# Set the wallpaper for theme $1: the background last chosen for it while
+# that file exists, else its first background.
+set_wallpaper() {
+	background=$(readlink "$state_dir/backgrounds/$1" 2>/dev/null)
+	if [ -z "$background" ] || [ ! -f "$background" ]; then
+		background=$(list_backgrounds "$1" | head -n 1)
+	fi
+
+	if [ -z "$background" ]; then
+		printf 'No background for theme: %s\n' "$1" >&2
+		return 0
+	fi
+	apply_background "$1" "$background"
+}
+
+# Print the background after (step 1) or before (step -1) the one in use,
+# wrapping around. Without a background in use from the list, start at its
+# first or last one.
+#   $1: theme name, $2: step
+step_background() {
+	list_backgrounds "$1" |
+		awk -v current="$(current_background)" -v step="$2" '
+			{ files[NR] = $0; if ($0 == current) position = NR }
+			END {
+				if (NR == 0) exit 1
+				if (!position) position = (step > 0) ? 0 : 1
+				target = (position - 1 + step + NR) % NR + 1
+				print files[target]
+			}'
+}
+
+# Run a "bg" command.
+#   $1: command, $2: file (set)
+background_command() {
+	theme_name=$(current_theme) || exit 1
+
+	case $1 in
+	list)
+		list_backgrounds "$theme_name"
+		;;
+	current)
+		current_background
+		;;
+	pick)
+		# Show file names; the menu prints the picked name, which maps back
+		# to the first background with that name.
+		backgrounds=$(list_backgrounds "$theme_name")
+		picked=$(printf '%s\n' "$backgrounds" | sed 's|.*/||' |
+			menu -p 'background>')
+		if [ -z "$picked" ]; then
+			return 0
+		fi
+		background=$(printf '%s\n' "$backgrounds" |
+			awk -v name="$picked" '{ file = $0; sub(/.*\//, "", file) }
+				file == name { print; exit }')
+		if [ -n "$background" ]; then
+			apply_background "$theme_name" "$background"
+		fi
+		;;
+	next | prev)
+		step=1
+		if [ "$1" = prev ]; then
+			step=-1
+		fi
+		if ! background=$(step_background "$theme_name" "$step"); then
+			printf 'No background for theme: %s\n' "$theme_name" >&2
+			exit 1
+		fi
+		apply_background "$theme_name" "$background"
+		;;
+	set)
+		case $2 in
+		/*) background=$2 ;;
+		*) background=$PWD/$2 ;;
+		esac
+		if [ ! -f "$background" ] || [ ! -r "$background" ]; then
+			printf 'Not a readable file: %s\n' "$2" >&2
+			exit 1
+		fi
+		apply_background "$theme_name" "$background"
+		;;
+	esac
+}
+
+#---- Applying -----------------------------------------------------------------
+# Tell running apps to pick up the new files. niri watches its includes;
+# foot and fuzzel read theirs when they start.
+reload_apps() {
+	pkill -SIGUSR2 -x waybar
+	if command -v dunstctl >/dev/null 2>&1; then
+		dunstctl reload >/dev/null 2>&1
+	fi
+
+	# qutebrowser re-reads its config when told to; only when it runs, since
+	# the command would otherwise open a window.
+	if pgrep -f 'bin/qutebrowser' >/dev/null 2>&1; then
+		qutebrowser ':config-source' >/dev/null 2>&1 &
+	fi
+}
+
+# $1: theme name
+set_theme() {
+	theme_dir=$(find_theme "$1")
+	if [ -z "$theme_dir" ]; then
+		printf 'Unknown theme: %s\n' "$1" >&2
+		exit 1
+	fi
+
+	mkdir -p "$state_dir"
+
+	# Render everything first, so a broken template changes nothing.
+	staging_dir=$(mktemp -d "$state_dir/.staging.XXXXXX") || exit 1
+	trap 'rm -rf "$staging_dir"' EXIT INT TERM
+	sed_script=$staging_dir/.placeholders.sed
+	placeholder_script "$theme_dir/colors.toml" "$1" >"$sed_script"
+	for template in "$template_dir"/*.tpl; do
+		[ -f "$template" ] || continue
+		output=$staging_dir/$(basename "$template" .tpl)
+		sed -f "$sed_script" "$template" >"$output"
+		if grep -q '{{' "$output"; then
+			printf 'Unresolved placeholders in %s for theme %s:\n' \
+				"$(basename "$template")" "$1" >&2
+			grep -o '{{[^}]*}}' "$output" | sort -u >&2
+			exit 1
+		fi
+	done
+
+	for output in "$staging_dir"/*; do
+		[ -f "$output" ] || continue
+		mv -f "$output" "$state_dir/"
+	done
+	printf '%s\n' "$1" >"$state_dir/name"
+
+	set_wallpaper "$1"
+	reload_apps
+}
+
+#---- Main ---------------------------------------------------------------------
+case $command_name in
+list)
+	list_themes
+	;;
+current)
+	if [ -f "$state_dir/name" ]; then
+		cat "$state_dir/name"
+	fi
+	;;
+pick)
+	picked=$(list_themes | menu -p 'theme>')
+	if [ -n "$picked" ]; then
+		set_theme "$picked"
+	fi
+	;;
+set)
+	set_theme "$2"
+	;;
+bg)
+	background_command "$2" "${3:-}"
+	;;
+esac

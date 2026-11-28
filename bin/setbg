@@ -10,6 +10,9 @@
 #
 # You may also give a directory name to select a random image from that
 # directory as a wallpaper. Be careful that the directory only has images.
+#
+# Under Wayland, theme(1) shows it ("theme bg set"), which keeps it as the
+# current theme's background; under X, xwallpaper does.
 
 WP=$XDG_CACHE_HOME/wallpaper
 
@@ -18,4 +21,8 @@ WP=$XDG_CACHE_HOME/wallpaper
 	cp "$(find "$1" -iregex '.*.\(jpg\|jpeg\|png\)' -type f | shuf -n 1)" $WP &&
 	notify-send -i "$WP" "Random Wallpaper chosen."
 
-xwallpaper --zoom $WP
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	theme bg set "$WP"
+else
+	xwallpaper --zoom $WP
+fi
