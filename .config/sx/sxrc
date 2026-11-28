@@ -16,10 +16,10 @@ export XDG_SESSION_TYPE='x11'
 export TERMINAL=alacritty
 
 #---- Host Configuration -------------------------------------------------------
-HOST_CONFIG_DIR=$XDG_CONFIG_HOME/host/$HOST
+HOST_CONFIG_DIR=$XDG_CONFIG_HOME/hosts/$HOST
 OS_CONFIG_DIR=$XDG_CONFIG_HOME/os/`uname -s`
 # Load defualt host configuration
-. $XDG_CONFIG_HOME/host/default/xinitrc
+. $XDG_CONFIG_HOME/hosts/default/xinitrc
 # Load OS specific configuration
 [  -f $OS_CONFIG_DIR/xinitrc  ] && . $OS_CONFIG_DIR/xinitrc
 # Load host specific configuration
