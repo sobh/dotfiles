@@ -5,10 +5,15 @@
 /* Font from ui-font(1): the same in every theme, sized per host. */
 @import url("../../.local/state/ui-font/waybar.css");
 
+/* font-size: the bar's own size, larger than the UI font's (overrides the
+ * import above). The bar has no fixed height (config.jsonc): it fits the
+ * text plus the modules' vertical padding, set in em so it scales with the
+ * font size. */
 * {
 	border: none;
-	border-radius: 0;
+	border-radius: 6px;
 	min-height: 0;
+	font-size: 14pt;
 }
 
 window#waybar {
@@ -16,8 +21,11 @@ window#waybar {
 	color: @t_foreground;
 }
 
+/* min-width 0: the GTK theme's minimum button width would leave the extra
+ * space all on the right of the number. */
 #workspaces button {
-	padding: 0 6px;
+	min-width: 0;
+	padding: 0.3em 1ex;
 	color: @t_foreground;
 	background: transparent;
 	box-shadow: none;
@@ -47,5 +55,5 @@ window#waybar {
 #custom-date,
 #custom-time,
 #custom-notify {
-	padding: 0 6px;
+	padding: 0.3em 6px;
 }

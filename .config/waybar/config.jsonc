@@ -7,8 +7,10 @@
 {
 	"layer": "top",
 	"position": "top",
-	"height": 40,
-	"modules-left": ["niri/workspaces", "niri/window"],
+	"modules-left": [
+		"niri/workspaces",
+		"niri/window"
+	],
 	"modules-right": [
 		"custom/memory",
 		"custom/brightness",
@@ -20,11 +22,15 @@
 		"custom/notify",
 		"tray"
 	],
-
-	"niri/workspaces": { "format": "{index}" },
-	"niri/window": { "max-length": 80 },
-	"tray": { "spacing": 6 },
-
+	"niri/workspaces": {
+		"format": "{index}"
+	},
+	"niri/window": {
+		"max-length": 80
+	},
+	"tray": {
+		"spacing": 6
+	},
 	"custom/memory": {
 		"exec": "sb-memory",
 		"interval": 10,
