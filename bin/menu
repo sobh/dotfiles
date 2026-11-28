@@ -6,15 +6,11 @@
 : ${MENU:=$(get_menu_name)}
 
 case "$MENU" in
-	tmenu)
-		# Remove the list option.
-		ARGS=$(echo "$*" | sed -E 's/-l[[:space:]]*[0-9]+//')
-		$MENU --reverse $ARGS
-		;;
-	wmenu)  $MENU    -f "$UI_FONT" "$@" ;;
+	tmenu)  $MENU   -fn "$(ui-font mono)" "$@" ;;
+	wmenu)  $MENU    -f "$(ui-font)" "$@" ;;
 	dmenu|dmenu-wl)
-		$MENU   -fn "$UI_FONT" "$@" ;;
-	bemenu) $MENU  --fn "$UI_FONT" "$@" ;;
+		$MENU   -fn "$(ui-font)" "$@" ;;
+	bemenu) $MENU  --fn "$(ui-font)" "$@" ;;
 	'')
 		echo "Error: No menu command was found." >&2
 		exit 1

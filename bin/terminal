@@ -1,6 +1,8 @@
 #!/bin/sh
 #
 # Description:	Starts the most reasonable X11/Wayland terminal emulator.
+#		With foot running as a server (foot --server, started by niri),
+#		windows open through footclient instead.
 #
 
 cross_terms="alacritty lxterminal"
@@ -13,5 +15,31 @@ fi
 for terminal in "$TERMINAL" $terminals; do
 	command -v "$terminal" > /dev/null 2>&1 && break
 done
-exec "$terminal" "$@"
 
+# The foot server reads its config only when it starts, so pass the current
+# theme's foot settings (theme(1)) as overrides: one "-o section.key=value"
+# per setting, "main" settings without a section.
+foot_theme_overrides()
+{
+	theme_file=${XDG_STATE_HOME:-$HOME/.local/state}/theme/foot.ini
+	[ -f "$theme_file" ] || return 0
+	awk '
+		/^\[.*\]$/ { section = substr($0, 2, length($0) - 2); next }
+		/^[a-z][a-z0-9-]*=/ {
+			print "-o"
+			print (section == "main" ? "" : section ".") $0
+		}
+	' "$theme_file"
+}
+
+foot_socket=${XDG_RUNTIME_DIR:-/tmp}/foot-${WAYLAND_DISPLAY:-wayland-0}.sock
+if [ "$terminal" = foot ] && [ -S "$foot_socket" ] &&
+	command -v footclient > /dev/null 2>&1; then
+	overrides=$(foot_theme_overrides)
+	# One option or value per line, none with spaces: split them into words.
+	# -E runs the shell with this environment instead of the server's.
+	# shellcheck disable=SC2086
+	exec footclient -E $overrides "$@"
+fi
+
+exec "$terminal" "$@"

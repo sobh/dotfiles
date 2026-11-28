@@ -1,0 +1,90 @@
+// Waybar: the dwmblocks blocks (~/repos/sobh/dwmblocks/config.h) on niri.
+//
+// Blocks are the ~/bin/statusbar scripts. Like dwmblocks, a click reruns the
+// script with BLOCK_BUTTON set (1 left, 2 middle, 3 right, 4/5 scroll), then
+// the block refreshes on its signal: pkill -RTMIN+<signal> -x waybar.
+// "interval": "once" means the block only updates on its signal.
+{
+	"layer": "top",
+	"position": "top",
+	"height": 40,
+	"modules-left": ["niri/workspaces", "niri/window"],
+	"modules-right": [
+		"custom/memory",
+		"custom/brightness",
+		"custom/volume",
+		"custom/mode",
+		"custom/keyboard",
+		"custom/date",
+		"custom/time",
+		"custom/notify",
+		"tray"
+	],
+
+	"niri/workspaces": { "format": "{index}" },
+	"niri/window": { "max-length": 80 },
+	"tray": { "spacing": 6 },
+
+	"custom/memory": {
+		"exec": "sb-memory",
+		"interval": 10,
+		"signal": 14,
+		"exec-on-event": false,
+		"on-click": "BLOCK_BUTTON=1 sb-memory >/dev/null",
+		"on-click-right": "BLOCK_BUTTON=3 sb-memory >/dev/null"
+	},
+	"custom/brightness": {
+		"exec": "sb-brightness",
+		"interval": "once",
+		"signal": 4,
+		"exec-on-event": false,
+		"on-click": "BLOCK_BUTTON=1 sb-brightness >/dev/null; pkill -RTMIN+4 -x waybar",
+		"on-click-middle": "BLOCK_BUTTON=2 sb-brightness >/dev/null; pkill -RTMIN+4 -x waybar",
+		"on-click-right": "BLOCK_BUTTON=3 sb-brightness >/dev/null; pkill -RTMIN+4 -x waybar",
+		"on-scroll-up": "BLOCK_BUTTON=4 sb-brightness >/dev/null; pkill -RTMIN+4 -x waybar",
+		"on-scroll-down": "BLOCK_BUTTON=5 sb-brightness >/dev/null; pkill -RTMIN+4 -x waybar"
+	},
+	"custom/volume": {
+		"exec": "sb-volume",
+		"interval": "once",
+		"signal": 3,
+		"exec-on-event": false,
+		"on-click": "BLOCK_BUTTON=1 sb-volume >/dev/null; pkill -RTMIN+3 -x waybar",
+		"on-click-right": "BLOCK_BUTTON=3 sb-volume >/dev/null; pkill -RTMIN+3 -x waybar",
+		"on-scroll-up": "BLOCK_BUTTON=4 sb-volume >/dev/null; pkill -RTMIN+3 -x waybar",
+		"on-scroll-down": "BLOCK_BUTTON=5 sb-volume >/dev/null; pkill -RTMIN+3 -x waybar"
+	},
+	"custom/mode": {
+		"exec": "sb-mode",
+		"interval": "once",
+		"signal": 2,
+		"exec-on-event": false,
+		"on-click-middle": "BLOCK_BUTTON=2 sb-mode >/dev/null; pkill -RTMIN+2 -x waybar"
+	},
+	"custom/keyboard": {
+		"exec": "sb-keyboard",
+		"interval": "once",
+		"signal": 1,
+		"exec-on-event": false,
+		"on-click": "BLOCK_BUTTON=1 sb-keyboard >/dev/null; pkill -RTMIN+1 -x waybar",
+		"on-click-right": "BLOCK_BUTTON=3 sb-keyboard >/dev/null; pkill -RTMIN+1 -x waybar"
+	},
+	// No clicks: sb-date opens its calendar with X11-only terminal options.
+	"custom/date": {
+		"exec": "sb-date",
+		"interval": 60,
+		"signal": 29
+	},
+	"custom/time": {
+		"exec": "sb-time",
+		"interval": 60,
+		"signal": 30
+	},
+	"custom/notify": {
+		"exec": "sb-notify",
+		"interval": "once",
+		"signal": 27,
+		"exec-on-event": false,
+		"on-click": "BLOCK_BUTTON=1 sb-notify >/dev/null; pkill -RTMIN+27 -x waybar"
+	}
+}

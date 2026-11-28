@@ -1,51 +1,140 @@
 #!/bin/sh
-# Description:	Intialize, and start Wayland Session.
+# {{SCRIPT}}
 #
+# Description:
+#   Start a Wayland session from a TTY: the Wayland counterpart of sx with
+#   ~/.config/sx/sxrc. Sets the session environment, loads the OS and host
+#   Wayland settings, links niri's host outputs when starting niri, then
+#   replaces this shell with the compositor.
+#
+# Usage:
+#   {{SCRIPT}} [-h|--help] [--] [compositor]
+#
+# Arguments:
+#   compositor The compositor to start (default: $WM, else niri)
+#
+# Options:
+#   -h, --help Show this help message
+#
+# Requirements:
+#   POSIX sh, the compositor, ui-font; optional settings in
+#   $XDG_CONFIG_HOME/hosts/default/wayland,
+#   $XDG_CONFIG_HOME/os/$(uname -s)/wayland, and
+#   $XDG_CONFIG_HOME/hosts/$HOST/wayland
+#
+# Exit codes:
+#   0  Help displayed; otherwise the compositor's exit code
+#   1  Invalid usage, already in a graphical session, or no such compositor
 
-# Set Defautl UI icone style (values: emoji, nerd)
-: ${UI_ICON:=emoji}
-export UI_ICON
-# Export Session Type
-export XDG_SESSION_TYPE=wayland
+usage() {
+	sed -n '2,/^$/s/^#[[:space:]]\{0,1\}//p' "$0" |
+		sed "s/{{SCRIPT}}/$(basename "$0")/g"
+}
 
-# Terminal Emulator
-export TERMINAL=foot
+# ==== Options =================================================================
+end_options=false
+for arg; do
+	shift
+	if [ "$end_options" = false ]; then
+		case $arg in
+		--help) arg=-h ;;
+		--) end_options=true ;;
+		esac
+	fi
+	set -- "$@" "$arg"
+done
+while getopts ':h' opt; do
+	case $opt in
+	h)
+		usage
+		exit 0
+		;;
+	*)
+		printf 'Unknown option: -%s\n' "$OPTARG" >&2
+		usage >&2
+		exit 1
+		;;
+	esac
+done
+shift "$((OPTIND - 1))"
 
-#---- Host Configuration -------------------------------------------------------
-HOST_CONFIG_DIR=$XDG_CONFIG_HOME/host/$HOST
-OS_CONFIG_DIR=$XDG_CONFIG_HOME/os/$(uname -s)
-# Load defualt host configuration
-. $XDG_CONFIG_HOME/host/default/$XDG_SESSION_TYPE
-# Load OS specific configuration
-[ -f $OS_CONFIG_DIR/$XDG_SESSION_TYPE ] && . $OS_CONFIG_DIR/$XDG_SESSION_TYPE
-# Load host specific configuration
-[ -f $HOST_CONFIG_DIR/$XDG_SESSION_TYPE ] && . $HOST_CONFIG_DIR/$XDG_SESSION_TYPE
-
-#---- UI Font ------------------------------------------------------------------
-# The host configuration must define the following Environment Variables:
-#	- $DPI
-#	- $UI_FONT_SIZE
-export UI_FONT_FAMILY='systemui'
-export UI_FONT_WEIGHT='Light'
-export UI_FONT="$UI_FONT_FAMILY $UI_FONT_WEIGHT $UI_FONT_SIZE"
-
-#---- HiDPI --------------------------------------------------------------------
-if [ $DPI -ge 90 ]; then
-	#-------- GTK-3.0 ----------------------
-	export GDK_SCALE=2 # Scale UI Element
-	# export GDK_DPI_SCALE=0.5	# Scale Back Text
-	#-------- QT5 --------------------------
-	# Make QT5 Applications honor screen DPI
-	export QT_AUTO_SCREEN_SCALE_FACTOR=1
+if [ "$#" -gt 1 ]; then
+	printf 'Expected at most one compositor\n' >&2
+	usage >&2
+	exit 1
 fi
 
-#---- Set the Environment Parameters -------------------------------------------
-# Set Defautl window manager (values: sway, dwl, swc-launch -- velox)
-: ${WM:=sway}
+# ==== Validation ==============================================================
+WM=${1:-${WM:-niri}}
+
+case $WM in
+"" | *[!a-z0-9_-]*)
+	printf 'Not a compositor name: %s\n' "$WM" >&2
+	exit 1
+	;;
+esac
+
+if ! command -v "$WM" >/dev/null 2>&1; then
+	printf 'Error: %s is not installed\n' "$WM" >&2
+	exit 1
+fi
+
+if [ -n "${WAYLAND_DISPLAY:-}" ] || [ -n "${DISPLAY:-}" ]; then
+	printf 'Error: Already in a graphical session; run from a TTY\n' >&2
+	exit 1
+fi
+
+# ==== Session environment =====================================================
+config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
+host_name=${HOST:-$(uname -n)}
+
 export WM
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP="$WM"
+export TERMINAL=foot
+# Menu for ~/bin/menu (fzf in a floating terminal)
+export MENU=tmenu
+# Icon style for the statusbar scripts (values: emoji, nerd)
+: "${UI_ICON:=emoji}"
+export UI_ICON
 
-# bemenu
-export BEMENU_OPTS="--fn $UI_FONT"
+# ==== Host configuration ======================================================
+# Later files override earlier ones: defaults, then the OS, then the host
+# (DPI, UI_FONT_SIZE, scale factors).
+for settings_file in "$config_dir/hosts/default/wayland" \
+	"$config_dir/os/$(uname -s)/wayland" \
+	"$config_dir/hosts/$host_name/wayland"; do
+	if [ -f "$settings_file" ]; then
+		# shellcheck source=/dev/null
+		. "$settings_file"
+	fi
+done
 
-#---- Window Manager -----------------------------------------------------------
-exec $WM
+# Text size as under X: outputs keep a whole-number scale, which every
+# toolkit draws sharply, and the host's DPI enlarges text the way Xft.dpi
+# does there. GTK 3 reads GDK_DPI_SCALE; ~/bin/chromium reads DPI itself.
+if [ -n "${DPI:-}" ] && [ -z "${GDK_DPI_SCALE:-}" ]; then
+	GDK_DPI_SCALE=$(awk -v dpi="$DPI" 'BEGIN { print dpi / 96 }')
+	export GDK_DPI_SCALE
+fi
+
+# The UI font comes from ui-font(1) when it is needed; UI_FONT stays for
+# older scripts. Write its files for the bar and dunst before they start.
+UI_FONT=$(ui-font)
+export UI_FONT
+ui-font apply
+
+# ==== Compositor ==============================================================
+# niri's outputs: niri can't use $HOST in an include path, so config.kdl
+# includes a fixed link to the host's niri.kdl, or the default one.
+if [ "$WM" = niri ]; then
+	host_niri=$config_dir/hosts/$host_name/niri.kdl
+	if [ ! -f "$host_niri" ]; then
+		host_niri=$config_dir/hosts/default/niri.kdl
+	fi
+	state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/hosts
+	mkdir -p "$state_dir"
+	ln -sfn "$host_niri" "$state_dir/niri.kdl"
+fi
+
+exec "$WM"

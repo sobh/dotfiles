@@ -95,3 +95,101 @@ exec swayidle -w \
 
 #---- Outputs }}}
 
+
+#---- Key Bindings (sosh) ---------------------------------------------------{{{
+# The same keys as niri's config.kdl. Last, so they win over the bindings
+# above and in "common" (--no-warn: overriding is intended); keys left free
+# keep the older ones.
+# General
+bindsym --no-warn Mod4+Return exec terminal
+bindsym --no-warn Mod4+space exec sh -c 'fuzzel --font "$(ui-font fc)"'
+bindsym --no-warn Mod4+Ctrl+space exec sh -c 'path_exec | menu | xargs -r setsid -f'
+bindsym --no-warn Mod4+Ctrl+Shift+space exec theme pick
+bindsym --no-warn Mod4+Ctrl+b exec theme bg next
+bindsym --no-warn Mod4+Ctrl+Shift+b exec theme bg pick
+bindsym --no-warn Mod4+g exec utfmenu
+bindsym --no-warn Mod4+b exec pkill -SIGUSR1 -x waybar
+bindsym --no-warn --no-repeat Mod4+q kill
+bindsym --no-warn Mod4+Ctrl+q exec menu_confirm 'Exit sway?' 'swaymsg exit'
+
+# Layout
+bindsym --no-warn Mod4+m layout toggle tabbed split
+bindsym --no-warn Mod4+Shift+f fullscreen toggle
+bindsym --no-warn Mod4+Ctrl+f floating toggle
+
+# Focus
+bindsym --no-warn Mod4+h focus left
+bindsym --no-warn Mod4+j focus down
+bindsym --no-warn Mod4+k focus up
+bindsym --no-warn Mod4+l focus right
+bindsym --no-warn Mod4+Left focus left
+bindsym --no-warn Mod4+Down focus down
+bindsym --no-warn Mod4+Up focus up
+bindsym --no-warn Mod4+Right focus right
+bindsym --no-warn Mod4+i focus output left
+bindsym --no-warn Mod4+o focus output right
+bindsym --no-warn Mod4+comma focus output left
+bindsym --no-warn Mod4+period focus output right
+bindsym --no-warn Mod4+Tab workspace back_and_forth
+
+# Shifting
+bindsym --no-warn Mod4+Shift+h move left
+bindsym --no-warn Mod4+Shift+j move down
+bindsym --no-warn Mod4+Shift+k move up
+bindsym --no-warn Mod4+Shift+l move right
+bindsym --no-warn Mod4+Shift+Left move left
+bindsym --no-warn Mod4+Shift+Down move down
+bindsym --no-warn Mod4+Shift+Up move up
+bindsym --no-warn Mod4+Shift+Right move right
+bindsym --no-warn Mod4+Shift+i move container to output left
+bindsym --no-warn Mod4+Shift+o move container to output right
+bindsym --no-warn Mod4+Shift+comma move container to output left
+bindsym --no-warn Mod4+Shift+period move container to output right
+
+# Resize
+bindsym --no-warn Mod4+minus resize shrink width 10 ppt
+bindsym --no-warn Mod4+equal resize grow width 10 ppt
+bindsym --no-warn Mod4+Shift+minus resize shrink height 10 ppt
+bindsym --no-warn Mod4+Shift+equal resize grow height 10 ppt
+
+# Workspaces
+bindsym --no-warn Mod4+1 workspace number 1
+bindsym --no-warn Mod4+2 workspace number 2
+bindsym --no-warn Mod4+3 workspace number 3
+bindsym --no-warn Mod4+4 workspace number 4
+bindsym --no-warn Mod4+5 workspace number 5
+bindsym --no-warn Mod4+6 workspace number 6
+bindsym --no-warn Mod4+7 workspace number 7
+bindsym --no-warn Mod4+8 workspace number 8
+bindsym --no-warn Mod4+9 workspace number 9
+bindsym --no-warn Mod4+Shift+1 move container to workspace number 1
+bindsym --no-warn Mod4+Shift+2 move container to workspace number 2
+bindsym --no-warn Mod4+Shift+3 move container to workspace number 3
+bindsym --no-warn Mod4+Shift+4 move container to workspace number 4
+bindsym --no-warn Mod4+Shift+5 move container to workspace number 5
+bindsym --no-warn Mod4+Shift+6 move container to workspace number 6
+bindsym --no-warn Mod4+Shift+7 move container to workspace number 7
+bindsym --no-warn Mod4+Shift+8 move container to workspace number 8
+bindsym --no-warn Mod4+Shift+9 move container to workspace number 9
+bindsym --no-warn Mod4+Page_Down workspace next_on_output
+bindsym --no-warn Mod4+Page_Up workspace prev_on_output
+bindsym --no-warn Mod4+Shift+Page_Down move container to workspace next_on_output
+bindsym --no-warn Mod4+Shift+Page_Up move container to workspace prev_on_output
+bindsym --no-warn --whole-window Mod4+button5 workspace next_on_output
+bindsym --no-warn --whole-window Mod4+button4 workspace prev_on_output
+
+# Volume
+bindsym --no-warn --locked XF86AudioLowerVolume exec sh -c 'volume dec; pkill -RTMIN+3 -x waybar'
+bindsym --no-warn --locked XF86AudioRaiseVolume exec sh -c 'volume inc; pkill -RTMIN+3 -x waybar'
+bindsym --no-warn --locked XF86AudioMute exec sh -c 'volume toggle; pkill -RTMIN+3 -x waybar'
+
+# Brightness
+bindsym --no-warn --locked XF86MonBrightnessUp exec sh -c 'brightness inc; pkill -RTMIN+4 -x waybar'
+bindsym --no-warn --locked XF86MonBrightnessDown exec sh -c 'brightness dec; pkill -RTMIN+4 -x waybar'
+
+# Screenshots
+
+# Notifications
+bindsym --no-warn Mod4+n exec notifyctl close-all
+bindsym --no-warn Mod4+Ctrl+n exec sh -c 'notifyctl toggle; pkill -RTMIN+27 -x waybar'
+#---- Key Bindings }}}

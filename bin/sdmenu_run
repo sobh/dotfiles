@@ -1,2 +1,2 @@
 #!/bin/sh
-dmenu_path | sdmenu "$@" | ${SHELL:-"/bin/sh"} &
+dmenu_path | menu "$@" | ${SHELL:-"/bin/sh"} &

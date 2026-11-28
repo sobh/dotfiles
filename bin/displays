@@ -1,0 +1,254 @@
+#!/bin/sh
+# {{SCRIPT}}
+#
+# Description:
+#   List the connected displays from the kernel's DRM interface, without X or
+#   Wayland, so it also works from a console. For each display it prints the
+#   connector, preferred mode, physical size, and the "make model serial"
+#   name decoded from its EDID, which is how niri names outputs.
+#
+#   Linux reads /sys/class/drm. Elsewhere, such as OpenBSD, it asks libdrm's
+#   modetest(1), which must be installed.
+#
+# Usage:
+#   {{SCRIPT}} [-h|--help] [-a] [-p] [-b sysfs|modetest] [--]
+#
+# Options:
+#   -a          Also list disconnected connectors
+#   -p          Parseable output: tab-separated, no header
+#   -b backend  Read from "sysfs" (Linux default) or "modetest" (otherwise)
+#   -h, --help  Show this help message
+#
+# Output columns:
+#   CONNECTOR  STATUS  MODE (preferred, WxH@Hz)  SIZE (mm)  NAME
+#
+# Requirements:
+#   POSIX sh, awk, od, uname; modetest from libdrm for the modetest backend;
+#   optional: hwdata's pnp.ids to turn vendor codes into company names
+#
+# Exit codes:
+#   0  Success or help displayed
+#   1  Invalid usage, or no way to read the displays
+
+usage() {
+	sed -n '2,/^$/s/^#[[:space:]]\{0,1\}//p' "$0" |
+		sed "s/{{SCRIPT}}/$(basename "$0")/g"
+}
+
+#---- Options ------------------------------------------------------------------
+show_all=false
+parseable=false
+backend=
+end_options=false
+for arg; do
+	shift
+	if [ "$end_options" = false ]; then
+		case $arg in
+		--help) arg=-h ;;
+		--) end_options=true ;;
+		esac
+	fi
+	set -- "$@" "$arg"
+done
+while getopts ':hapb:' opt; do
+	case $opt in
+	h)
+		usage
+		exit 0
+		;;
+	a) show_all=true ;;
+	p) parseable=true ;;
+	b) backend=$OPTARG ;;
+	:)
+		printf 'Option -%s needs an argument\n' "$OPTARG" >&2
+		usage >&2
+		exit 1
+		;;
+	*)
+		printf 'Unknown option: -%s\n' "$OPTARG" >&2
+		usage >&2
+		exit 1
+		;;
+	esac
+done
+shift "$((OPTIND - 1))"
+
+if [ "$#" -gt 0 ]; then
+	printf 'Unexpected argument: %s\n' "$1" >&2
+	usage >&2
+	exit 1
+fi
+
+if [ -z "$backend" ]; then
+	if [ "$(uname -s)" = Linux ] && [ -d /sys/class/drm ]; then
+		backend=sysfs
+	else
+		backend=modetest
+	fi
+fi
+case $backend in
+sysfs | modetest) ;;
+*)
+	printf 'Unknown backend: %s\n' "$backend" >&2
+	usage >&2
+	exit 1
+	;;
+esac
+
+if [ "$backend" = modetest ] && ! command -v modetest >/dev/null 2>&1; then
+	printf 'modetest not found: install libdrm'"'"'s test tools\n' >&2
+	exit 1
+fi
+
+# Vendor names for EDID manufacturer codes, where hwdata is installed
+pnp_ids=
+for file in /usr/share/hwdata/pnp.ids /usr/local/share/hwdata/pnp.ids; do
+	if [ -f "$file" ]; then
+		pnp_ids=$file
+		break
+	fi
+done
+
+#---- Backends -----------------------------------------------------------------
+# Each prints one line per connector, tab-separated:
+#   connector  status  edid (hex, lowercase, may be empty)
+
+read_sysfs() {
+	for status_file in /sys/class/drm/card*-*/status; do
+		[ -f "$status_file" ] || continue
+		connector_dir=${status_file%/status}
+		connector=${connector_dir##*/}
+		connector=${connector#card*-}
+		# sysfs reports a size of 0, so read the EDID instead of testing -s;
+		# it is empty when nothing is connected.
+		edid=
+		if [ -r "$connector_dir/edid" ]; then
+			edid=$(od -An -v -tx1 "$connector_dir/edid" | tr -d ' \n')
+		fi
+		printf '%s\t%s\t%s\n' "$connector" "$(cat "$status_file")" "$edid"
+	done
+}
+
+# modetest -c prints a header line per connector, then its modes and
+# properties; the EDID property's value is a block of hex lines.
+read_modetest() {
+	modetest -c 2>/dev/null | awk '
+		function flush() {
+			if (connector != "") printf "%s\t%s\t%s\n", connector, status, edid
+		}
+		/^[0-9]+\t[0-9]*\t(connected|disconnected|unknown)/ {
+			flush()
+			split($0, fields, "\t")
+			status = fields[3]
+			connector = fields[4]
+			gsub(/[[:space:]]/, "", connector)
+			edid = ""; in_edid = 0; in_value = 0
+			next
+		}
+		/^[[:space:]]+[0-9]+ EDID:/ { in_edid = 1; next }
+		in_edid && /^[[:space:]]+value:/ { in_value = 1; next }
+		in_value && /^[[:space:]]+[0-9a-f]+$/ {
+			line = $0
+			gsub(/[[:space:]]/, "", line)
+			edid = edid line
+			next
+		}
+		in_value { in_edid = 0; in_value = 0 }
+		END { flush() }
+	'
+}
+
+#---- EDID ---------------------------------------------------------------------
+# Decode each connector's EDID (base block) into mode, size, and name.
+decode() {
+	awk -F '\t' -v show_all="$show_all" -v parseable="$parseable" \
+		-v pnp_ids="$pnp_ids" '
+		function hex_byte(text, offset,    high, low) {
+			high = index("0123456789abcdef", substr(text, offset * 2 + 1, 1)) - 1
+			low = index("0123456789abcdef", substr(text, offset * 2 + 2, 1)) - 1
+			return high * 16 + low
+		}
+
+		# Text of a display descriptor: up to 13 bytes, ending at a newline
+		function descriptor_text(edid, offset,    i, byte, text) {
+			text = ""
+			for (i = offset + 5; i < offset + 18; i++) {
+				byte = hex_byte(edid, i)
+				if (byte == 10) break
+				text = text sprintf("%c", byte)
+			}
+			sub(/[[:space:]]+$/, "", text)
+			return text
+		}
+
+		BEGIN {
+			if (pnp_ids != "") {
+				while ((getline line < pnp_ids) > 0) {
+					split(line, parts, "\t")
+					vendor_name[parts[1]] = parts[2]
+				}
+			}
+			if (parseable != "true")
+				printf "%-10s %-12s %-16s %-10s %s\n", "CONNECTOR", "STATUS", "MODE", "SIZE", "NAME"
+		}
+
+		{
+			connector = $1; status = $2; edid = $3
+			if (status != "connected" && show_all != "true") next
+
+			mode = "-"; size = "-"; name = "-"
+			if (length(edid) >= 256 && substr(edid, 1, 16) == "00ffffffffffff00") {
+				# Manufacturer: three 5-bit letters in bytes 8 and 9
+				b8 = hex_byte(edid, 8); b9 = hex_byte(edid, 9)
+				vendor = sprintf("%c%c%c", int(b8 / 4) % 32 + 64,
+					(b8 % 4) * 8 + int(b9 / 32) + 64, b9 % 32 + 64)
+				make = (vendor in vendor_name ? vendor_name[vendor] : vendor)
+
+				product = hex_byte(edid, 10) + hex_byte(edid, 11) * 256
+				serial_number = hex_byte(edid, 12) + hex_byte(edid, 13) * 256 + \
+					hex_byte(edid, 14) * 65536 + hex_byte(edid, 15) * 16777216
+
+				model = ""; serial = ""
+				for (offset = 54; offset <= 108; offset += 18) {
+					if (hex_byte(edid, offset) == 0 && hex_byte(edid, offset + 1) == 0) {
+						tag = hex_byte(edid, offset + 3)
+						if (tag == 252) model = descriptor_text(edid, offset)
+						else if (tag == 255) serial = descriptor_text(edid, offset)
+					}
+				}
+				if (model == "") model = sprintf("0x%04X", product)
+				if (serial == "") serial = (serial_number ? sprintf("0x%08X", serial_number) : "Unknown")
+				name = make " " model " " serial
+
+				# Preferred mode: the first detailed timing descriptor
+				clock = hex_byte(edid, 54) + hex_byte(edid, 55) * 256
+				if (clock > 0) {
+					h_active = hex_byte(edid, 56) + int(hex_byte(edid, 58) / 16) * 256
+					h_blank = hex_byte(edid, 57) + (hex_byte(edid, 58) % 16) * 256
+					v_active = hex_byte(edid, 59) + int(hex_byte(edid, 61) / 16) * 256
+					v_blank = hex_byte(edid, 60) + (hex_byte(edid, 61) % 16) * 256
+					refresh = clock * 10000 / ((h_active + h_blank) * (v_active + v_blank))
+					mode = sprintf("%dx%d@%.2f", h_active, v_active, refresh)
+					h_mm = hex_byte(edid, 66) + int(hex_byte(edid, 68) / 16) * 256
+					v_mm = hex_byte(edid, 67) + (hex_byte(edid, 68) % 16) * 256
+					if (h_mm > 0 && v_mm > 0) size = h_mm "x" v_mm
+				}
+				# Fall back to the coarse size in centimetres
+				if (size == "-" && hex_byte(edid, 21) > 0)
+					size = hex_byte(edid, 21) * 10 "x" hex_byte(edid, 22) * 10
+			}
+
+			if (parseable == "true")
+				printf "%s\t%s\t%s\t%s\t%s\n", connector, status, mode, size, name
+			else
+				printf "%-10s %-12s %-16s %-10s %s\n", connector, status, mode, size, name
+		}
+	'
+}
+
+#---- Main ---------------------------------------------------------------------
+if [ "$backend" = sysfs ]; then
+	read_sysfs | decode
+else
+	read_modetest | decode
+fi

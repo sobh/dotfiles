@@ -1,0 +1,38 @@
+#!/bin/sh
+# chromium
+#
+# Description:
+#   Start /usr/bin/chromium, scaled like under X in Wayland sessions. Under
+#   X, Chromium sizes itself from Xft.dpi; on Wayland it follows the output
+#   scale, which sosh keeps at a whole number so nothing is resampled. There
+#   this adds --force-device-scale-factor from the host's DPI (DPI / 96, so
+#   120 gives 1.25), unless the arguments already set one.
+#
+#   Every argument goes to Chromium unchanged, so this wrapper has no options
+#   of its own: "chromium --help" is Chromium's.
+#
+# Requirements:
+#   POSIX sh, awk, /usr/bin/chromium; DPI from hosts/<host>/wayland (startw)
+
+real_chromium=/usr/bin/chromium
+
+scale_set=false
+for arg; do
+	case $arg in
+	--force-device-scale-factor | --force-device-scale-factor=*)
+		scale_set=true
+		;;
+	esac
+done
+
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DPI:-}" ] && [ "$scale_set" = false ]; then
+	case $DPI in
+	*[!0-9]*) ;;
+	*)
+		scale=$(awk -v dpi="$DPI" 'BEGIN { print dpi / 96 }')
+		exec "$real_chromium" --force-device-scale-factor="$scale" "$@"
+		;;
+	esac
+fi
+
+exec "$real_chromium" "$@"

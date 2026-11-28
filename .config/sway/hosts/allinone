@@ -3,7 +3,26 @@
 
 set $font 'systemui Light 16'
 #---- Outputs ---------------------------------------------------------------{{{
-output DP-1 resolution 2560x1440
-output eDP-1 resolution 1920x1080 transform 90 scale 0.95
+# The same layout as ~/.config/hosts/allinone/niri.kdl, matched by
+# "make model serial" so the settings follow the monitor to any port.
+# List outputs with: swaymsg -t get_outputs
+
+# Scales stay at 1 (see niri.kdl): fractional scales blur GTK 3, Chromium,
+# and Electron. Text is enlarged from DPI instead (startw, ~/bin/chromium).
+
+# Built-in panel, portrait, on the left: 1080 logical pixels wide
+output "Hewlett Packard HPQ 600 AIO 0x00000001" {
+	mode 1920x1080
+	transform 90
+	scale 1
+	position 0 0
+}
+
+# Samsung U28E590 at 2560x1440, upscaled by the monitor (see niri.kdl)
+output "Samsung Electric Company U28E590 HTPH900025" {
+	mode 2560x1440@59.951Hz
+	scale 1
+	position 1080 0
+}
 #---- Outputs }}}
 

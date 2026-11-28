@@ -1,0 +1,3 @@
+// niri settings for hosts without their own hosts/<host>/niri.kdl: none, so
+// niri picks each output's preferred mode, a scale, and a position by itself.
+// Included by ~/.config/niri/config.kdl through ~/.local/state/hosts/niri.kdl.

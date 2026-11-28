@@ -1,0 +1,247 @@
+/*
+ * niri config
+ * Start the session from a TTY with: startw niri
+ * Reference: https://niri-wm.github.io/niri/Configuration:-Introduction
+ * The stock config is kept in config.kdl.orig.
+ */
+
+// ==== Input ==================================================================
+input {
+    keyboard {
+        // Must match LAYOUTS and OPTIONS in ~/bin/keyboard: niri can't change
+        // layouts over IPC, so that script reads them from here.
+        xkb {
+            layout "us,eg"
+            options "grp:ctrls_toggle,lv3:ralt_switch"
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    // Focus the window and monitor under the pointer. 0% only focuses windows
+    // already fully on screen, so the view doesn't scroll when the pointer
+    // passes over a partly visible column.
+    focus-follows-mouse max-scroll-amount="0%"
+
+    // Move the pointer to windows focused with the keyboard, so the two
+    // focuses stay together.
+    // warp-mouse-to-focus
+}
+
+// ==== Cursor =================================================================
+// Hide the pointer while typing and after 5 s idle (as in the sway config)
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 5000
+}
+
+// ==== Outputs ================================================================
+// Per host: ~/.config/hosts/<host>/niri.kdl (else hosts/default/), which
+// startw links to this path. List outputs with:
+// niri msg outputs
+include "~/.local/state/hosts/niri.kdl"
+
+// ==== Layout =================================================================
+layout {
+    gaps 0
+    center-focused-column "never"
+
+    // Let the wallpaper show through: the layer rule below puts it in the
+    // backdrop, behind the workspaces, which paint a solid color otherwise.
+    background-color "transparent"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+
+    // A border takes space inside the layout, so with no gaps it never
+    // overlaps the next window, unlike the focus ring. Its colors come from
+    // the theme; these are fallbacks (dwm's col_border and col_black).
+    focus-ring {
+        off
+    }
+
+    border {
+        width 2
+        active-color "#228BE6"
+        inactive-color "#000000"
+    }
+}
+
+prefer-no-csd
+
+// Same directory and names as ~/bin/screenshot
+screenshot-path "~/screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png"
+
+// ==== Startup ================================================================
+// Let D-Bus activated services (portals, notifications) reach this session.
+spawn-sh-at-startup "flag=; command -v systemctl >/dev/null && flag=--systemd; dbus-update-activation-environment $flag WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE NIRI_SOCKET DISPLAY"
+
+spawn-at-startup "waybar"
+spawn-at-startup "dunst"
+spawn-at-startup "nm-applet" "--indicator"
+// One foot process for all terminals; terminal(1) opens windows with footclient
+spawn-at-startup "foot" "--server"
+
+// A window alone on its workspace opens at full width (scripts/solo)
+spawn-sh-at-startup "~/.config/niri/scripts/solo"
+
+// Refresh the bar's keyboard block on layout changes (as in sxrc)
+spawn-sh-at-startup "keyboard watch | while read -r _; do pkill -RTMIN+1 -x waybar; done"
+
+// ==== Window rules ===========================================================
+// tmenu and the scripts/pick window/workspace pickers
+window-rule {
+    match app-id="^(menu|launcher)$"
+    open-floating true
+    default-column-width { proportion 0.4; }
+    default-window-height { proportion 0.5; }
+}
+
+window-rule {
+    match app-id="(?i)gimp"
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+// ==== Bindings ===============================================================
+// Key bindings. hotkey-overlay-title labels a key in the overlay
+// (Mod+Shift+/).
+binds {
+    // General
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "terminal"; }
+    Mod+Space hotkey-overlay-title="Launch an Application" { spawn-sh "fuzzel --font \"$(ui-font fc)\""; }
+    Mod+Ctrl+Space hotkey-overlay-title="Run a Program" { spawn-sh "path_exec | menu | xargs -r setsid -f"; }
+    Mod+Ctrl+Shift+Space hotkey-overlay-title="Pick a Theme" { spawn "theme" "pick"; }
+    Mod+Ctrl+B hotkey-overlay-title="Next Background" { spawn "theme" "bg" "next"; }
+    Mod+Ctrl+Shift+B hotkey-overlay-title="Pick a Background" { spawn "theme" "bg" "pick"; }
+    Mod+G hotkey-overlay-title="Insert a Glyph" { spawn "utfmenu"; }
+    Mod+Slash hotkey-overlay-title="Find a Window" { spawn-sh "~/.config/niri/scripts/pick window"; }
+    Mod+Ctrl+Slash hotkey-overlay-title="Find a Workspace" { spawn-sh "~/.config/niri/scripts/pick workspace"; }
+    Mod+B hotkey-overlay-title="Toggle the Bar" { spawn "pkill" "-SIGUSR1" "-x" "waybar"; }
+    Mod+Q repeat=false { close-window; }
+    Mod+Ctrl+Q { quit; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+P { power-off-monitors; }
+
+    // Layout
+    Mod+M { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Ctrl+F { toggle-window-floating; }
+    Mod+F { switch-focus-between-floating-and-tiling; }
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+C { center-column; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
+    Mod+Ctrl+R { reset-window-height; }
+
+    // Focus
+    Mod+H { focus-column-left; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+L { focus-column-right; }
+    Mod+Left { focus-column-left; }
+    Mod+Down { focus-window-down; }
+    Mod+Up { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+Home { focus-column-first; }
+    Mod+End { focus-column-last; }
+    Mod+I { focus-monitor-left; }
+    Mod+O { focus-monitor-right; }
+    Mod+Comma { focus-monitor-left; }
+    Mod+Period { focus-monitor-right; }
+    Mod+Tab { focus-workspace-previous; }
+    Mod+0 repeat=false { toggle-overview; }
+
+    // Shifting
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+I { move-column-to-monitor-left; }
+    Mod+Shift+O { move-column-to-monitor-right; }
+    Mod+Shift+Comma { move-column-to-monitor-left; }
+    Mod+Shift+Period { move-column-to-monitor-right; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+
+    // Resize
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // Workspaces
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Shift+Page_Down { move-column-to-workspace-down; }
+    Mod+Shift+Page_Up { move-column-to-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+
+    // Volume
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "volume dec; pkill -RTMIN+3 -x waybar"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "volume inc; pkill -RTMIN+3 -x waybar"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "volume toggle; pkill -RTMIN+3 -x waybar"; }
+
+    // Brightness
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "brightness inc; pkill -RTMIN+4 -x waybar"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightness dec; pkill -RTMIN+4 -x waybar"; }
+
+    // Screenshots
+    Print { screenshot-screen; }
+    Mod+Print { screenshot-window; }
+    Ctrl+Print { screenshot; }
+
+    // Notifications
+    Mod+N { spawn "notifyctl" "close-all"; }
+    Mod+Ctrl+N { spawn-sh "notifyctl toggle; pkill -RTMIN+27 -x waybar"; }
+}
+
+// ==== Theme ==================================================================
+// Wallpaper from the theme (theme(1) restarts it on a switch), also shown
+// behind the Overview.
+spawn-sh-at-startup "swaybg -i ~/.local/state/theme/background -m fill"
+
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+// Colors from the current theme, written by theme(1). Last, so they override
+// the colors set above; niri reloads when the file changes.
+include optional=true "~/.local/state/theme/niri.kdl"

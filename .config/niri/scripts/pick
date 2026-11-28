@@ -1,0 +1,138 @@
+#!/bin/sh
+# {{SCRIPT}}
+#
+# Description:
+#   Pick a niri window or workspace with the menu script and focus it.
+#   Needs MENU=tmenu: the pickers pass fzf options, and tmenu opens fzf in
+#   its own floating terminal, so bind it directly, e.g. in config.kdl:
+#     Mod+Slash { spawn-sh "~/.config/niri/scripts/pick window"; }
+#
+# Usage:
+#   {{SCRIPT}} [-h|--help] [--] [window|workspace]
+#
+# Arguments:
+#   window     Pick from the open windows (default)
+#   workspace  Pick from the workspaces on all monitors
+#
+# Options:
+#   -h, --help Show this help message
+#
+# Requirements:
+#   POSIX sh, niri, jq, menu (~/bin/menu) with MENU=tmenu
+#
+# Exit codes:
+#   0  Focused the pick, nothing picked, or help displayed
+#   1  Invalid usage, missing requirement, or not in niri
+
+usage() {
+	sed -n '2,/^$/s/^#[[:space:]]\{0,1\}//p' "$0" |
+		sed "s/{{SCRIPT}}/$(basename "$0")/g"
+}
+
+# ==== Options =================================================================
+end_options=false
+for arg; do
+	shift
+	if [ "$end_options" = false ]; then
+		case $arg in
+		--help) arg=-h ;;
+		--) end_options=true ;;
+		esac
+	fi
+	set -- "$@" "$arg"
+done
+while getopts ':h' opt; do
+	case $opt in
+	h)
+		usage
+		exit 0
+		;;
+	*)
+		printf 'Unknown option: -%s\n' "$OPTARG" >&2
+		usage >&2
+		exit 1
+		;;
+	esac
+done
+shift "$((OPTIND - 1))"
+
+if [ "$#" -gt 1 ]; then
+	printf 'Expected at most one argument\n' >&2
+	usage >&2
+	exit 1
+fi
+
+target=${1:-window}
+case $target in
+window | workspace) ;;
+*)
+	printf 'Unknown target: %s\n' "$target" >&2
+	usage >&2
+	exit 1
+	;;
+esac
+
+# ==== Validation ==============================================================
+for requirement in niri jq menu; do
+	if ! command -v "$requirement" >/dev/null 2>&1; then
+		printf 'Missing requirement: %s\n' "$requirement" >&2
+		exit 1
+	fi
+done
+
+if [ -z "${NIRI_SOCKET:-}" ]; then
+	printf 'Error: Not in a niri session (NIRI_SOCKET is unset)\n' >&2
+	exit 1
+fi
+
+# ==== Pickers =================================================================
+# Lists are tab-separated with the id first. The menu shows only the fields
+# given to fzf's --with-nth and prints the whole picked line, so the id comes
+# back with it.
+
+# Show stdin in the menu (which adds the session font); tmenu passes the
+# options after "--" to fzf.
+#   $1: prompt, $2: fzf --with-nth fields to show
+pick() {
+	menu -p "$1" -- --delimiter='\t' --with-nth="$2"
+}
+
+# Fields: id, app id, title; shows the app id and title.
+pick_window() {
+	window_id=$(
+		niri msg --json windows |
+			jq -r '.[] | [.id, .app_id // "", .title // ""] | @tsv' |
+			pick 'window>' 2.. |
+			cut -f1
+	)
+
+	if [ -n "$window_id" ]; then
+		niri msg action focus-window --id "$window_id"
+	fi
+}
+
+# Fields: output, index, then "output  index  name" for display. Workspace
+# indexes are per monitor, so focus the monitor before the workspace.
+pick_workspace() {
+	picked=$(
+		niri msg --json workspaces |
+			jq -r 'sort_by(.output, .idx) | .[]
+				| [.output, .idx, "\(.output)  \(.idx)  \(.name // "")"] | @tsv' |
+			pick 'workspace>' 3
+	)
+
+	if [ -z "$picked" ]; then
+		return 0
+	fi
+
+	output_name=$(printf '%s\n' "$picked" | cut -f1)
+	workspace_index=$(printf '%s\n' "$picked" | cut -f2)
+	niri msg action focus-monitor "$output_name" &&
+		niri msg action focus-workspace "$workspace_index"
+}
+
+# ==== Main ====================================================================
+case $target in
+window) pick_window ;;
+workspace) pick_workspace ;;
+esac

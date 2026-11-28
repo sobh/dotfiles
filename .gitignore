@@ -10,6 +10,8 @@
 .config/l3afpad
 .config/menus
 lazy-lock.json
+# XDG_STATE_HOME: generated and per-machine state (theme, fonts, history)
+.local/state/
 .local/lib/python*
 .local/bin/uimp
 .local/bin/w3imp

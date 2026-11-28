@@ -1,0 +1,31 @@
+// niri settings for this host, included by ~/.config/niri/config.kdl through
+// ~/.local/state/hosts/niri.kdl, which startw links here.
+// Outputs are matched by "make model serial" from their EDID, so they keep
+// their settings on any port. List them with: displays (or niri msg outputs)
+//
+// Scales stay at 1: at a fractional scale, GTK 3, Chromium, and Electron
+// draw at a whole number and niri resamples them, which blurs text, costs a
+// pass per frame, and left VS Code half painted below 1. Text is enlarged
+// as under X instead, from DPI in ./wayland (startw: GDK_DPI_SCALE;
+// ~/bin/chromium: --force-device-scale-factor).
+
+// ==== Outputs ================================================================
+// Built-in panel, eDP-1: 1080 logical pixels wide
+output "Hewlett Packard HPQ 600 AIO 0x00000001" {
+	mode "1920x1080"
+	scale 1
+	transform "270"
+	position x=0 y=0
+}
+
+// Samsung U28E590, on DP-1. Runs at 2560x1440, which the monitor upscales
+// to its 4K panel, like X's "xrandr --scale 0.8": less than half the pixels
+// of native 4K for apps and niri to draw on the HD 4600.
+output "Samsung Electric Company U28E590 HTPH900025" {
+	mode "2560x1440@59.951"
+	scale 1
+	transform "normal"
+	// Right of the panel
+	position x=1080 y=0
+	focus-at-startup
+}

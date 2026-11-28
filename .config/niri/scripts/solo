@@ -1,0 +1,142 @@
+#!/bin/sh
+# {{SCRIPT}}
+#
+# Description:
+#   Open a window at full width when it is alone on its workspace. niri gives
+#   new windows its default column width (half the screen); this watches
+#   niri's event stream and widens each new tiled window to 100% when no
+#   other tiled window shares its workspace. When a second tiled window
+#   joins it, it shrinks back to the default width. Floating windows do not
+#   count.
+#   Started by niri (spawn-sh-at-startup in config.kdl); runs until niri
+#   exits.
+#
+# Usage:
+#   {{SCRIPT}} [-h|--help]
+#
+# Options:
+#   -h, --help Show this help message
+#
+# Requirements:
+#   niri, jq, sed, and basename
+#
+# Exit codes:
+#   0  niri closed the event stream, or help displayed
+#   1  Invalid usage or a missing requirement
+
+usage() {
+	sed -n '2,/^$/s/^#[[:space:]]\{0,1\}//p' "$0" |
+		sed "s/{{SCRIPT}}/$(basename "$0")/g"
+}
+
+# ==== Options =================================================================
+for arg; do
+	shift
+	case $arg in
+	--help) arg=-h ;;
+	esac
+	set -- "$@" "$arg"
+done
+while getopts ':h' opt; do
+	case $opt in
+	h)
+		usage
+		exit 0
+		;;
+	*)
+		printf 'Unknown option: -%s\n' "$OPTARG" >&2
+		usage >&2
+		exit 1
+		;;
+	esac
+done
+shift "$((OPTIND - 1))"
+
+if [ "$#" -gt 0 ]; then
+	printf 'Unexpected argument: %s\n' "$1" >&2
+	usage >&2
+	exit 1
+fi
+
+for requirement in niri jq; do
+	if ! command -v "$requirement" >/dev/null 2>&1; then
+		printf 'Missing requirement: %s\n' "$requirement" >&2
+		exit 1
+	fi
+done
+
+# ==== Events ==================================================================
+# niri reports a window opening and a window changing (title, focus, size)
+# with the same event, so remember the windows already seen: the list niri
+# sends first, then each new one. Print "<window id> <workspace id>" once per
+# newly opened tiled window.
+new_tiled_windows() {
+	niri msg --json event-stream |
+		jq --null-input --raw-output --unbuffered '
+			foreach inputs as $event ({};
+				del(.new)
+				| if $event.WindowsChanged then
+					.seen = ($event.WindowsChanged.windows
+						| map({key: (.id | tostring), value: true})
+						| from_entries)
+				elif $event.WindowOpenedOrChanged then
+					$event.WindowOpenedOrChanged.window as $window
+					| if .seen[$window.id | tostring] then .
+					else
+						.seen[$window.id | tostring] = true
+						| .new = $window
+					end
+				elif $event.WindowClosed then
+					del(.seen[$event.WindowClosed.id | tostring])
+				else . end;
+				.new // empty
+				| select((.is_floating | not) and .workspace_id != null)
+				| "\(.id) \(.workspace_id)")
+		'
+}
+
+# Print the ids of the tiled windows on a workspace, one per line.
+#   $1: workspace id
+tiled_windows() {
+	niri msg --json windows |
+		jq --raw-output --argjson workspace "$1" '
+			.[]
+			| select(.workspace_id == $workspace and (.is_floating | not))
+			| .id
+		'
+}
+
+# ==== Main ====================================================================
+# The width a window shrinks back to: default-column-width in niri's
+# config.kdl.
+default_width=50%
+
+# Windows this script widened, as " <id> <id> ... ", so only those are
+# shrunk back; a window that opened beside others keeps its width.
+widened=' '
+
+new_tiled_windows | while read -r window_id workspace_id; do
+	windows=$(tiled_windows "$workspace_id")
+	# One id per line, no spaces: split them into the positional parameters.
+	# shellcheck disable=SC2086
+	set -- $windows
+	case $# in
+	1)
+		niri msg action set-window-width --id "$window_id" 100%
+		widened="$widened$window_id "
+		;;
+	2)
+		# The window that was alone: the one that is not the new window.
+		other_id=$1
+		if [ "$other_id" = "$window_id" ]; then
+			other_id=$2
+		fi
+		case $widened in
+		*" $other_id "*)
+			niri msg action set-window-width --id "$other_id" "$default_width"
+			widened=$(printf '%s' "$widened" | sed "s/ $other_id / /")
+			;;
+		esac
+		;;
+	esac
+done

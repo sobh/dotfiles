@@ -2,14 +2,18 @@
 
 # Display Resolution, and Fonts
 
-# DPI is exported to the '.Xresource' 'Xft.dpi' through the 'loadxresource'
-# script.
-export DPI=120
-export UI_FONT_SIZE=18
+# Text scale for Wayland: startw sets GDK_DPI_SCALE and ~/bin/chromium sets
+# --force-device-scale-factor to DPI / 96. Outputs run at scale 1 (niri.kdl)
+# with the Samsung at 2560x1440, so 100 (1.04) gives the sizes X has with
+# Xft.dpi 120 on its 3072x1728 desktop (see xinitrc).
+export DPI=100
+export UI_FONT_SIZE=12
 
 # ---- Scale Factors -----------------------------------------------------------
-# QT
-export QT_SCALE_FACTOR=1.4		# Scales fonts.
+# QT: 1.4 under X (xinitrc), on its 3072x1728 desktop; the Samsung is
+# 2560x1440 here, so 1.4 x 2560 / 3072 = 1.17 keeps the same sizes. Qt draws
+# this scale itself, so it stays sharp at the output's scale 1.
+export QT_SCALE_FACTOR=1.17		# Scales fonts.
 #export QT_SCREEN_SCALE_FACTORS=2	# Does not scale fonts.
 
 #---- Applications -------------------------------------------------------------

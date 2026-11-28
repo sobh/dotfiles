@@ -1,0 +1,51 @@
+/* Waybar style. Colors come from the current theme: theme(1) writes them to
+ * ~/.local/state/theme/waybar.css as @define-color t_* (the path below is
+ * relative to this file). */
+@import url("../../.local/state/theme/waybar.css");
+/* Font from ui-font(1): the same in every theme, sized per host. */
+@import url("../../.local/state/ui-font/waybar.css");
+
+* {
+	border: none;
+	border-radius: 0;
+	min-height: 0;
+}
+
+window#waybar {
+	background: @t_background;
+	color: @t_foreground;
+}
+
+#workspaces button {
+	padding: 0 6px;
+	color: @t_foreground;
+	background: transparent;
+	box-shadow: none;
+}
+
+#workspaces button:hover {
+	background: @t_selection;
+}
+
+#workspaces button.active,
+#workspaces button.focused {
+	color: @t_background;
+	background: @t_accent;
+}
+
+#workspaces button.urgent {
+	background: @t_urgent;
+}
+
+#window,
+#tray,
+#custom-memory,
+#custom-brightness,
+#custom-volume,
+#custom-mode,
+#custom-keyboard,
+#custom-date,
+#custom-time,
+#custom-notify {
+	padding: 0 6px;
+}
