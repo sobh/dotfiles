@@ -1,9 +1,21 @@
-# Sobh's dotfiles
+# 🐚 sosh: Sobh's dotfiles
+
+**sosh** (Sobh shell) is the configuration system kept here: a
+keyboard-driven desktop and shell environment held together by small POSIX
+`sh` scripts, for Arch, Void, and OpenBSD.
+
 This is still under heavy development. For use-ready I recommend using Luke's
 Smith [LARBS](https://github.com/LukeSmithxyz/LARBS), and
 [voidrice](https://github.com/LukeSmithxyz/voidrice)
 ## Principles
 KISS
+
+## 📖 Documentation
+
+The guides start at
+[`.local/share/doc/sosh/index.md`](.local/share/doc/sosh/index.md). They are
+installed with the dotfiles, so on a bootstrapped machine they are also at
+`~/.local/share/doc/sosh/`.
 
 ## 🔧 Manual steps after bootstrap
 
