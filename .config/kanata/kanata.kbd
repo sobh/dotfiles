@@ -23,6 +23,11 @@
 	linux-dev-names-exclude (
 		;; Thinkpad Track Point, to not interfere with the scrolling.
 		"TPPS/2 IBM TrackPoint"
+		;; ErgoDox EZ: its QMK firmware already does the remapping.
+		"ZSA Technology Labs ErgoDox EZ Glow"
+		"ZSA Technology Labs ErgoDox EZ Glow Keyboard"
+		"ZSA Technology Labs ErgoDox EZ Glow Consumer Control"
+		"ZSA Technology Labs ErgoDox EZ Glow System Control"
 	)
 )
 
@@ -33,7 +38,7 @@
 	tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
 	caps a    s    d    f    g    h    j    k    l    ;    '    ret
 	lsft z    x    c    v    b    n    m    ,    .    /    rsft
-	lctl lmet lalt           spc            ralt rmet rctl
+	lctl lmet lalt           spc            rctl ralt rmet
 )
 
 ;;---- Home Row Mods -----------------------------------------------------------
@@ -83,20 +88,20 @@
 
 (deflayer qwerty-hrm
 	;;                                                          Live Re-load
-	@cw  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  lrld
+	esc  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  lrld
 	grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
 	tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
-	esc  @a   @s   @d   @f   g    h    @j   @k   @l   @;   '    ret
+	caps @a   @s   @d   @f   g    h    @j   @k   @l   @;   '    ret
 	lsft z    x    c    v    b    n    m    ,    .    /    rsft
-	lctl lalt lmet          @spc            rctl ralt rmet
+	lctl lmet lalt          @spc            rctl ralt rmet
 )
 
 (deflayer qwerty-nomods
 	_    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  _
-	grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
-	tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+	_    1    2    3    4    5    6    7    8    9    0    -    =    bspc
+	_    q    w    e    r    t    y    u    i    o    p    [    ]    \
 	_    a    s    d    f    g    h    j    k    l    ;    '    ret
-	lsft z    x    c    v    b    n    m    ,    .    /    rsft
+	_    z    x    c    v    b    n    m    ,    .    /    rsft
 	_    _    _            @spc             _    _    _
 )
 
