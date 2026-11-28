@@ -29,3 +29,10 @@ lazy-lock.json
 
 # Work-specific sync config (Jira site, account, token command)
 .config/bugwarrior/
+
+# qutebrowser: personal data, UI-saved settings, and caches (config.py is
+# tracked)
+.config/qutebrowser/autoconfig.yml
+.config/qutebrowser/bookmarks/
+.config/qutebrowser/quickmarks
+.config/qutebrowser/__pycache__/

@@ -30,8 +30,8 @@ x-scheme-handler/tel=chromium.desktop
 
 [Added Associations]
 x-scheme-handler/mailto=chromium.desktop
-x-scheme-handler/http=chromium.desktop;firefox.desktop
-x-scheme-handler/https=chromium.desktop;firefox.desktop
+x-scheme-handler/http=chromium.desktop;org.qutebrowser.qutebrowser.desktop;
+x-scheme-handler/https=chromium.desktop;org.qutebrowser.qutebrowser.desktop;
 application/pdf=org.gnome.Evince.desktop;org.pwmt.zathura.desktop
 application/vnd.adobe.flash.movie=chromium.desktop;
-application/xhtml+xml=chromium.desktop;
+application/xhtml+xml=chromium.desktop;org.qutebrowser.qutebrowser.desktop;
