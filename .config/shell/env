@@ -71,6 +71,11 @@ pathprepend $HOME/include CPATH
 # ---- Code --------------------------------------------------------------------
 # -------- Node -------- #
 export npm_config_prefix=$XDG_LOCAL_HOME
+# Base directory for the pnpm store and Jest cache (Jest's is linked in login).
+# Defaults to disk; point it at a tmpfs such as /tmp/dev-cache to keep them in
+# RAM. A store on another filesystem than the project is copied, not hardlinked.
+export DEV_CACHE_DIR=${DEV_CACHE_DIR:-$XDG_CACHE_HOME}
+export pnpm_config_store_dir=$DEV_CACHE_DIR/pnpm/store
 
 # -------- Python -------- #
 # Make pipenv creates the virtualenv inside the project's directory
