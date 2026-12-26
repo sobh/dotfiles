@@ -1,0 +1,367 @@
+# Pupil terminal color scheme (draft)
+# For terminals only: six colors, black, and white, each regular and bright.
+# Based on Iris, but the six colors are as far apart as they can be without
+# tiring the eye: in dark mode, saturation is limited to 0.15 (OKLCH chroma),
+# because strong colors on a dark background are hard to read for long.
+# Luminance differs between colors, and distances are measured in OKLab.
+# In both modes, bright means a stronger contrast with the background: lighter
+# in dark mode and darker in light mode. Black is close to the background and
+# white is close to the text, so in light mode black is light and white is
+# dark. Programs that assume a dark background then stay readable.
+# Contrast with the background is at least 5.5:1 for regular and 9:1 for
+# bright colors in dark mode. In light mode it is at least 4.5:1 for regular
+# and 7:1 for bright colors, except regular yellow, which is about 4.3:1
+# because a darker yellow turns brown. Bright black is for comments.
+# The five temperatures change only the grays, which come from Iris, except
+# two for dark mode: 925 for black, and 975 for the background.
+
+colors:
+  cold:
+    50: &color-cold-50 "#f4f8ff"
+    100: &color-cold-100 "#e7effa"
+    200: &color-cold-200 "#d3e0f0"
+    300: &color-cold-300 "#b8c9df"
+    400: &color-cold-400 "#97acc6"
+    500: &color-cold-500 "#778ca7"
+    600: &color-cold-600 "#596d86"
+    700: &color-cold-700 "#465870"
+    800: &color-cold-800 "#354458"
+    900: &color-cold-900 "#263243"
+    925: &color-cold-925 "#1f2a38"
+    950: &color-cold-950 "#19222e"
+    975: &color-cold-975 "#141c26"
+
+  cool:
+    50: &color-cool-50 "#f5f8fb"
+    100: &color-cool-100 "#eaeef3"
+    200: &color-cool-200 "#d9dfe7"
+    300: &color-cool-300 "#c0c9d4"
+    400: &color-cool-400 "#a1abb8"
+    500: &color-cool-500 "#818b98"
+    600: &color-cool-600 "#636c79"
+    700: &color-cool-700 "#4f5863"
+    800: &color-cool-800 "#3c444d"
+    900: &color-cool-900 "#2c323a"
+    925: &color-cool-925 "#252a31"
+    950: &color-cool-950 "#1e2228"
+    975: &color-cool-975 "#181c21"
+
+  neutral:
+    50: &color-neutral-50 "#f8f8f8"
+    100: &color-neutral-100 "#eeeeee"
+    200: &color-neutral-200 "#dedede"
+    300: &color-neutral-300 "#c8c8c8"
+    400: &color-neutral-400 "#aaaaaa"
+    500: &color-neutral-500 "#8a8a8a"
+    600: &color-neutral-600 "#6b6b6b"
+    700: &color-neutral-700 "#575757"
+    800: &color-neutral-800 "#434343"
+    900: &color-neutral-900 "#313131"
+    925: &color-neutral-925 "#292929"
+    950: &color-neutral-950 "#222222"
+    975: &color-neutral-975 "#1c1c1c"
+
+  warm:
+    50: &color-warm-50 "#faf8ed"
+    100: &color-warm-100 "#f1eedd"
+    200: &color-warm-200 "#e4dec8"
+    300: &color-warm-300 "#d0c7ae"
+    400: &color-warm-400 "#b3a990"
+    500: &color-warm-500 "#938972"
+    600: &color-warm-600 "#756a56"
+    700: &color-warm-700 "#605645"
+    800: &color-warm-800 "#4a4234"
+    900: &color-warm-900 "#383025"
+    925: &color-warm-925 "#2f281e"
+    950: &color-warm-950 "#262118"
+    975: &color-warm-975 "#1f1b13"
+
+  hot:
+    50: &color-hot-50 "#fcf8e2"
+    100: &color-hot-100 "#f5eece"
+    200: &color-hot-200 "#eadeb1"
+    300: &color-hot-300 "#d9c793"
+    400: &color-hot-400 "#bda874"
+    500: &color-hot-500 "#9d8857"
+    600: &color-hot-600 "#7e693e"
+    700: &color-hot-700 "#685430"
+    800: &color-hot-800 "#524123"
+    900: &color-hot-900 "#3e2f17"
+    925: &color-hot-925 "#342712"
+    950: &color-hot-950 "#2b200e"
+    975: &color-hot-975 "#241a0a"
+
+  dark:
+    red:
+      regular: &color-dark-red-regular "#ed7666"
+      bright: &color-dark-red-bright "#feb0a2"
+    green:
+      regular: &color-dark-green-regular "#3cae64"
+      bright: &color-dark-green-bright "#91d890"
+    yellow:
+      regular: &color-dark-yellow-regular "#d2b021"
+      bright: &color-dark-yellow-bright "#fcd957"
+    blue:
+      regular: &color-dark-blue-regular "#459ef1"
+      bright: &color-dark-blue-bright "#a0c7fb"
+    magenta:
+      regular: &color-dark-magenta-regular "#cb82de"
+      bright: &color-dark-magenta-bright "#fca7fe"
+    cyan:
+      regular: &color-dark-cyan-regular "#4ed7d8"
+      bright: &color-dark-cyan-bright "#8ffefb"
+
+  light:
+    red:
+      regular: &color-light-red-regular "#9a0526"
+      bright: &color-light-red-bright "#6f0411"
+    green:
+      regular: &color-light-green-regular "#095903"
+      bright: &color-light-green-bright "#103b0c"
+    yellow:
+      regular: &color-light-yellow-regular "#996e07"
+      bright: &color-light-yellow-bright "#704f04"
+    blue:
+      regular: &color-light-blue-regular "#1b38b1"
+      bright: &color-light-blue-bright "#130e96"
+    magenta:
+      regular: &color-light-magenta-regular "#9442ab"
+      bright: &color-light-magenta-bright "#7d2284"
+    cyan:
+      regular: &color-light-cyan-regular "#077c91"
+      bright: &color-light-cyan-bright "#045d6d"
+
+# One complete theme for each mode and temperature.
+semantic:
+  light:
+    cold:
+      background: *color-cold-50
+      foreground: *color-cold-900
+      cursor: *color-cold-950
+      cursorText: *color-cold-50
+      selectionBackground: *color-cold-200
+      selectionForeground: *color-cold-950
+      black: *color-cold-200
+      red: *color-light-red-regular
+      green: *color-light-green-regular
+      yellow: *color-light-yellow-regular
+      blue: *color-light-blue-regular
+      magenta: *color-light-magenta-regular
+      cyan: *color-light-cyan-regular
+      white: *color-cold-800
+      brightBlack: *color-cold-600
+      brightRed: *color-light-red-bright
+      brightGreen: *color-light-green-bright
+      brightYellow: *color-light-yellow-bright
+      brightBlue: *color-light-blue-bright
+      brightMagenta: *color-light-magenta-bright
+      brightCyan: *color-light-cyan-bright
+      brightWhite: *color-cold-950
+    cool:
+      background: *color-cool-50
+      foreground: *color-cool-900
+      cursor: *color-cool-950
+      cursorText: *color-cool-50
+      selectionBackground: *color-cool-200
+      selectionForeground: *color-cool-950
+      black: *color-cool-200
+      red: *color-light-red-regular
+      green: *color-light-green-regular
+      yellow: *color-light-yellow-regular
+      blue: *color-light-blue-regular
+      magenta: *color-light-magenta-regular
+      cyan: *color-light-cyan-regular
+      white: *color-cool-800
+      brightBlack: *color-cool-600
+      brightRed: *color-light-red-bright
+      brightGreen: *color-light-green-bright
+      brightYellow: *color-light-yellow-bright
+      brightBlue: *color-light-blue-bright
+      brightMagenta: *color-light-magenta-bright
+      brightCyan: *color-light-cyan-bright
+      brightWhite: *color-cool-950
+    neutral:
+      background: *color-neutral-50
+      foreground: *color-neutral-900
+      cursor: *color-neutral-950
+      cursorText: *color-neutral-50
+      selectionBackground: *color-neutral-200
+      selectionForeground: *color-neutral-950
+      black: *color-neutral-200
+      red: *color-light-red-regular
+      green: *color-light-green-regular
+      yellow: *color-light-yellow-regular
+      blue: *color-light-blue-regular
+      magenta: *color-light-magenta-regular
+      cyan: *color-light-cyan-regular
+      white: *color-neutral-800
+      brightBlack: *color-neutral-600
+      brightRed: *color-light-red-bright
+      brightGreen: *color-light-green-bright
+      brightYellow: *color-light-yellow-bright
+      brightBlue: *color-light-blue-bright
+      brightMagenta: *color-light-magenta-bright
+      brightCyan: *color-light-cyan-bright
+      brightWhite: *color-neutral-950
+    warm:
+      background: *color-warm-50
+      foreground: *color-warm-900
+      cursor: *color-warm-950
+      cursorText: *color-warm-50
+      selectionBackground: *color-warm-200
+      selectionForeground: *color-warm-950
+      black: *color-warm-200
+      red: *color-light-red-regular
+      green: *color-light-green-regular
+      yellow: *color-light-yellow-regular
+      blue: *color-light-blue-regular
+      magenta: *color-light-magenta-regular
+      cyan: *color-light-cyan-regular
+      white: *color-warm-800
+      brightBlack: *color-warm-600
+      brightRed: *color-light-red-bright
+      brightGreen: *color-light-green-bright
+      brightYellow: *color-light-yellow-bright
+      brightBlue: *color-light-blue-bright
+      brightMagenta: *color-light-magenta-bright
+      brightCyan: *color-light-cyan-bright
+      brightWhite: *color-warm-950
+    hot:
+      background: *color-hot-50
+      foreground: *color-hot-900
+      cursor: *color-hot-950
+      cursorText: *color-hot-50
+      selectionBackground: *color-hot-200
+      selectionForeground: *color-hot-950
+      black: *color-hot-200
+      red: *color-light-red-regular
+      green: *color-light-green-regular
+      yellow: *color-light-yellow-regular
+      blue: *color-light-blue-regular
+      magenta: *color-light-magenta-regular
+      cyan: *color-light-cyan-regular
+      white: *color-hot-800
+      brightBlack: *color-hot-600
+      brightRed: *color-light-red-bright
+      brightGreen: *color-light-green-bright
+      brightYellow: *color-light-yellow-bright
+      brightBlue: *color-light-blue-bright
+      brightMagenta: *color-light-magenta-bright
+      brightCyan: *color-light-cyan-bright
+      brightWhite: *color-hot-950
+  dark:
+    cold:
+      background: *color-cold-975
+      foreground: *color-cold-200
+      cursor: *color-cold-50
+      cursorText: *color-cold-975
+      selectionBackground: *color-cold-900
+      selectionForeground: *color-cold-50
+      black: *color-cold-925
+      red: *color-dark-red-regular
+      green: *color-dark-green-regular
+      yellow: *color-dark-yellow-regular
+      blue: *color-dark-blue-regular
+      magenta: *color-dark-magenta-regular
+      cyan: *color-dark-cyan-regular
+      white: *color-cold-300
+      brightBlack: *color-cold-500
+      brightRed: *color-dark-red-bright
+      brightGreen: *color-dark-green-bright
+      brightYellow: *color-dark-yellow-bright
+      brightBlue: *color-dark-blue-bright
+      brightMagenta: *color-dark-magenta-bright
+      brightCyan: *color-dark-cyan-bright
+      brightWhite: *color-cold-50
+    cool:
+      background: *color-cool-975
+      foreground: *color-cool-200
+      cursor: *color-cool-50
+      cursorText: *color-cool-975
+      selectionBackground: *color-cool-900
+      selectionForeground: *color-cool-50
+      black: *color-cool-925
+      red: *color-dark-red-regular
+      green: *color-dark-green-regular
+      yellow: *color-dark-yellow-regular
+      blue: *color-dark-blue-regular
+      magenta: *color-dark-magenta-regular
+      cyan: *color-dark-cyan-regular
+      white: *color-cool-300
+      brightBlack: *color-cool-500
+      brightRed: *color-dark-red-bright
+      brightGreen: *color-dark-green-bright
+      brightYellow: *color-dark-yellow-bright
+      brightBlue: *color-dark-blue-bright
+      brightMagenta: *color-dark-magenta-bright
+      brightCyan: *color-dark-cyan-bright
+      brightWhite: *color-cool-50
+    neutral:
+      background: *color-neutral-975
+      foreground: *color-neutral-200
+      cursor: *color-neutral-50
+      cursorText: *color-neutral-975
+      selectionBackground: *color-neutral-900
+      selectionForeground: *color-neutral-50
+      black: *color-neutral-925
+      red: *color-dark-red-regular
+      green: *color-dark-green-regular
+      yellow: *color-dark-yellow-regular
+      blue: *color-dark-blue-regular
+      magenta: *color-dark-magenta-regular
+      cyan: *color-dark-cyan-regular
+      white: *color-neutral-300
+      brightBlack: *color-neutral-500
+      brightRed: *color-dark-red-bright
+      brightGreen: *color-dark-green-bright
+      brightYellow: *color-dark-yellow-bright
+      brightBlue: *color-dark-blue-bright
+      brightMagenta: *color-dark-magenta-bright
+      brightCyan: *color-dark-cyan-bright
+      brightWhite: *color-neutral-50
+    warm:
+      background: *color-warm-975
+      foreground: *color-warm-200
+      cursor: *color-warm-50
+      cursorText: *color-warm-975
+      selectionBackground: *color-warm-900
+      selectionForeground: *color-warm-50
+      black: *color-warm-925
+      red: *color-dark-red-regular
+      green: *color-dark-green-regular
+      yellow: *color-dark-yellow-regular
+      blue: *color-dark-blue-regular
+      magenta: *color-dark-magenta-regular
+      cyan: *color-dark-cyan-regular
+      white: *color-warm-300
+      brightBlack: *color-warm-500
+      brightRed: *color-dark-red-bright
+      brightGreen: *color-dark-green-bright
+      brightYellow: *color-dark-yellow-bright
+      brightBlue: *color-dark-blue-bright
+      brightMagenta: *color-dark-magenta-bright
+      brightCyan: *color-dark-cyan-bright
+      brightWhite: *color-warm-50
+    hot:
+      background: *color-hot-975
+      foreground: *color-hot-200
+      cursor: *color-hot-50
+      cursorText: *color-hot-975
+      selectionBackground: *color-hot-900
+      selectionForeground: *color-hot-50
+      black: *color-hot-925
+      red: *color-dark-red-regular
+      green: *color-dark-green-regular
+      yellow: *color-dark-yellow-regular
+      blue: *color-dark-blue-regular
+      magenta: *color-dark-magenta-regular
+      cyan: *color-dark-cyan-regular
+      white: *color-hot-300
+      brightBlack: *color-hot-500
+      brightRed: *color-dark-red-bright
+      brightGreen: *color-dark-green-bright
+      brightYellow: *color-dark-yellow-bright
+      brightBlue: *color-dark-blue-bright
+      brightMagenta: *color-dark-magenta-bright
+      brightCyan: *color-dark-cyan-bright
+      brightWhite: *color-hot-50

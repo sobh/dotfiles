@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Terminal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--background);color:var(--foreground);font:17px/1.6 system-ui,sans-serif}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav:empty{display:none}
+nav button{font:inherit;font-size:16px;width:80px;padding:2px 0;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;z-index:1}
+#copied{font-size:15px}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#left{overflow-y:auto;border-right:1px solid var(--line)}
+#terminal{margin:0;padding:16px;overflow-x:auto;font:17px/1.5 ui-monospace,monospace}
+#terminal ::selection{background:var(--selectionBackground);color:var(--selectionForeground)}
+#terminal mark{background:var(--selectionBackground);color:var(--selectionForeground)}
+#cursor{background:var(--cursor);color:var(--cursorText)}
+b{font-weight:700}
+
+#samples{border-top:1px solid var(--line);padding:16px;font:17px/1.5 ui-monospace,monospace}
+#samples h2{font-size:17px;margin:20px 0 8px}
+#samples h2:first-child{margin-top:0}
+#samples p{margin:4px 0}
+[data-chips]{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.b{padding:2px 0;text-align:center;border-radius:6px;border:1px solid}
+.a{padding:4px 12px;border:1px solid;border-radius:6px;margin-bottom:6px}
+#code{margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:inherit;overflow-x:auto}
+
+#colors{display:grid;grid-auto-rows:minmax(0,1fr);gap:4px;padding:16px;min-height:0}
+.r{display:flex;gap:4px;min-height:0}
+.n{width:84px;flex:none;align-self:center;font-size:16px}
+.c{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:16px;line-height:1.3;padding:0 4px;overflow:hidden;cursor:pointer}
+.c small{display:block;font-size:15px}
+
+@media(max-width:1250px){[data-chips]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){body{height:auto}
+main{display:block}
+#left{border-right:0;border-bottom:1px solid var(--line)}
+#colors{grid-auto-rows:52px}}
+</style>
+
+<header><h1>Terminal</h1><nav id=scheme aria-label=Scheme></nav><nav id=mode aria-label=Mode></nav><nav id=temperature aria-label="Gray temperature"></nav><span id=copied aria-live=polite></span></header>
+<main><div id=left><pre id=terminal aria-label="Terminal sample"></pre>
+<section id=samples aria-label="Text test">
+<h2>Text</h2>
+<p>Primary text for reading.</p>
+<p style="color:var(--brightBlack)">Subtle text for hints.</p>
+<h2>Solid</h2><div data-chips=solid></div>
+<h2>Subtle</h2><div data-chips=subtle></div>
+<h2>Messages</h2>
+<div class=a style="color:var(--red)"><b>Error</b> The build failed.</div>
+<div class=a style="color:var(--yellow)"><b>Warning</b> The disk is almost full.</div>
+<div class=a style="color:var(--green)"><b>Success</b> All tests passed.</div>
+<div class=a style="color:var(--blue)"><b>Info</b> A new version is ready.</div>
+<div class=a style="color:var(--magenta)"><b>Hint</b> Try the dark mode.</div>
+<h2>Code</h2><pre id=code></pre>
+</section></div><section id=colors aria-label=Colors></section></main>
+
+<script src="terminal.data.js"></script>
+<script>
+// Colors come from terminal.data.js, which build-terminal.sh makes from YAML.
+const $ = id => document.getElementById(id);
+const DATA = window.paletteData || { version: '', palettes: [] };
+const SCHEMES = Object.fromEntries(DATA.palettes.map(p => [p.name, p]));
+const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
+const bright = name => `bright${name[0].toUpperCase()}${name.slice(1)}`;
+
+// {color:text} colors the text, and {!color:text} colors its background.
+const SAMPLE = `{green:sobh@cairo} {blue:~/src/iris} {magenta:(main)} $ ls
+{blue:docs/}  {blue:src/}  {green:build.sh}  {cyan:latest -> src}  {red:old.tar.gz}  README.md
+
+{green:sobh@cairo} {blue:~/src/iris} {magenta:(main)} $ git status --short
+{green:A}  src/lens.ts
+{yellow:M}  src/retina.ts
+{red:D}  src/old.ts
+{brightBlack:?? notes.txt}
+
+{green:sobh@cairo} {blue:~/src/iris} {magenta:(main)} $ git diff
+{cyan:@@ -1,4 +1,4 @@}
+ {brightBlack:// Open the pupil when it is dark.}
+{red:-const size = 2;}
+{green:+const size = light < 10 ? 8 : 2;}
+
+{green:sobh@cairo} {blue:~/src/iris} {magenta:(main)} $ cat src/lens.ts
+{magenta:export function} {blue:focus}(distance: {cyan:number}) {
+  {magenta:if} (distance < {yellow:0}) {magenta:throw new} {cyan:Error}({green:'Too close'});
+  {magenta:return} {yellow:1} / distance;
+}
+
+{green:sobh@cairo} {blue:~/src/iris} {magenta:(main)} $ npm test
+{!green: PASS } lens.test.ts      {!yellow: WARN } slow test
+{!red: FAIL } retina.test.ts    {!blue: INFO } 2 files
+{brightRed:Error:} expected {brightGreen:8}, received {brightYellow:2}
+{brightBlue:Tests:} 1 failed, 5 passed   {brightMagenta:Time:} 1.2 s   {brightCyan:Done}
+
+{green:sobh@cairo} {blue:~/src/iris} {magenta:(main)} $ `;
+
+const CODE = `{brightBlack:// Noon in Cairo}
+{magenta:import} { {brightCyan:Sun} } {magenta:from} {green:'./sky'};
+
+{brightBlue:@cached}
+{magenta:export class} {yellow:Noon} {magenta:extends} {yellow:Sun} {
+  {brightMagenta:static} {brightCyan:hour}: {cyan:number} = {brightRed:12};
+
+  {blue:greet}({red:name}: {cyan:string}) {
+    {magenta:if} (!{red:name}) {magenta:return} {brightRed:null};
+    {magenta:return} {green:'Hello,}{brightGreen:\\n}{green:'} + {red:name}.{blue:replace}({brightYellow:/ +/g}, {green:''});
+  }
+}`;
+
+const saved = (() => {
+	try { return JSON.parse(sessionStorage.getItem('terminal')) || {}; } catch { return {}; }
+})();
+
+function luminance(hex) {
+	const [r, g, b] = [1, 3, 5].map(i => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+	});
+	return .2126 * r + .7152 * g + .0722 * b;
+}
+
+function contrast(a, b) {
+	const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+	return (high + .05) / (low + .05);
+}
+
+function element(tag, className, ...children) {
+	const e = document.createElement(tag);
+	e.className = className;
+	e.append(...children);
+	return e;
+}
+
+async function copy(text) {
+	try {
+		await navigator.clipboard.writeText(text);
+	} catch {
+		const area = document.createElement('textarea');
+		area.value = text;
+		document.body.append(area);
+		area.select();
+		document.execCommand('copy');
+		area.remove();
+	}
+	$('copied').textContent = `Copied ${text}`;
+}
+
+function showColored(target, sample) {
+	for (const part of sample.split(/(\{!?[a-zA-Z]+:[^}]*\})/)) {
+		const [, filled, color, text] = part.match(/^\{(!?)([a-zA-Z]+):([^}]*)\}$/) || [];
+		if (!color) { target.append(part); continue; }
+		const span = element('span', '', text);
+		if (filled) span.style.cssText = `background:var(--${color});color:var(--background)`;
+		else span.style.color = `var(--${color})`;
+		target.append(span);
+	}
+}
+
+// The sample boxes use only what a terminal has: the 16 colors, as text or as
+// a background, with no tints in between.
+function showSamples() {
+	showColored($('terminal'), SAMPLE);
+	const cursor = element('span', '', ' ');
+	cursor.id = 'cursor';
+	$('terminal').append(cursor, '\n\n', element('mark', '', 'Selected text looks like this.'));
+	showColored($('code'), CODE);
+	for (const row of document.querySelectorAll('[data-chips]')) {
+		const chip = (name, token) => {
+			const color = `var(--${token})`, e = element('span', 'b', name);
+			if (row.dataset.chips === 'solid') {
+				e.style.cssText = `background:${color};border-color:${color}`;
+				e.dataset.fill = token;
+			} else e.style.color = color;
+			e.title = token;
+			return e;
+		};
+		// Regular colors first, then bright ones.
+		row.append(...NAMES.map(name => chip(name, name)), ...NAMES.map(name => chip(name, bright(name))));
+	}
+}
+
+function swatch(theme, label, token) {
+	const hex = theme[token];
+	const b = element('button', 'c', label, element('small', '', `${hex}  ${contrast(hex, theme.background).toFixed(1)}`));
+	b.style.background = hex;
+	b.style.color = luminance(hex) <= .18 ? '#fff' : '#000';
+	b.title = `${token}: ${hex}. The number is its contrast with the background.`;
+	b.onclick = () => copy(hex);
+	return b;
+}
+
+function show() {
+	const theme = SCHEMES[state.scheme].semantic[state.mode][state.temperature], root = document.documentElement;
+	root.style.colorScheme = state.mode;
+	for (const [token, hex] of Object.entries(theme)) root.style.setProperty(`--${token}`, hex);
+	root.style.setProperty('--line', theme.selectionBackground);
+	// Text on a filled chip is the background or the foreground color,
+	// whichever is easier to read.
+	for (const chip of document.querySelectorAll('[data-fill]')) {
+		const fill = theme[chip.dataset.fill];
+		chip.style.color = contrast(fill, theme.background) >= contrast(fill, theme.foreground) ? theme.background : theme.foreground;
+	}
+	for (const id of ['scheme', 'mode', 'temperature'])
+		for (const b of $(id).children) b.setAttribute('aria-pressed', b.value === state[id]);
+
+	$('colors').replaceChildren(
+		element('div', 'r', element('span', 'n', 'screen'), swatch(theme, 'background', 'background'), swatch(theme, 'foreground', 'foreground')),
+		element('div', 'r', element('span', 'n', 'marks'), swatch(theme, 'cursor', 'cursor'), swatch(theme, 'selection', 'selectionBackground')),
+		...NAMES.map(name => element('div', 'r', element('span', 'n', name), swatch(theme, 'regular', name), swatch(theme, 'bright', bright(name)))));
+}
+
+function addButtons(id, values) {
+	for (const value of values) {
+		const b = element('button', '', value[0].toUpperCase() + value.slice(1));
+		b.value = value;
+		b.onclick = () => { state[id] = value; show(); };
+		$(id).append(b);
+	}
+}
+
+let state;
+if (DATA.palettes.length) {
+	const scheme = SCHEMES[saved.scheme] ? saved.scheme : DATA.palettes[0].name, themes = SCHEMES[scheme].semantic;
+	const mode = themes[saved.mode] ? saved.mode : 'dark';
+	state = { scheme, mode, temperature: themes[mode][saved.temperature] ? saved.temperature : 'neutral' };
+	if (DATA.palettes.length > 1) addButtons('scheme', Object.keys(SCHEMES));
+	addButtons('mode', ['light', 'dark']);
+	addButtons('temperature', Object.keys(themes[mode]));
+	showSamples();
+	show();
+	$('left').scrollTop = saved.left || 0;
+} else {
+	$('terminal').textContent = 'No colors found. Run build-terminal.sh, then reload.';
+}
+
+// Reload when the data changes. A script tag works on file:// pages, where
+// fetch does not.
+setInterval(() => {
+	if (document.hidden) return;
+	const s = document.createElement('script');
+	s.src = `terminal.data.js?${Date.now()}`;
+	s.onerror = () => s.remove();
+	s.onload = () => {
+		s.remove();
+		if (window.paletteData.version === DATA.version) return;
+		try { sessionStorage.setItem('terminal', JSON.stringify({ ...state, left: $('left').scrollTop })); } catch {}
+		location.reload();
+	};
+	document.head.append(s);
+}, 2000);
+</script>
+</html>

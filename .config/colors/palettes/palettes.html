@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Color palettes</title><style>
+
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg-primary);color:var(--fg-primary);font:15px/1.6 system-ui,sans-serif}
+h2{font-size:16px;margin:28px 0 8px}
+h3{font-size:14px;margin:16px 0 4px}
+p{margin:4px 0}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:10px 16px;border-bottom:1px solid var(--border-primary)}
+h1{font-size:18px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav[hidden]{display:none}
+#copied{font-size:13px;color:var(--fg-muted)}
+
+nav button{font:inherit;font-size:14px;padding:2px 12px;border-radius:6px;border:1px solid var(--border-primary);background:var(--bg-panel);color:var(--fg-primary);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--fg-primary);color:var(--bg-primary)}
+button:focus-visible{outline:2px solid var(--blue-focusRing);outline-offset:2px;z-index:1}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#left{overflow-y:auto;padding:0 16px 24px}
+#right{display:grid;grid-auto-rows:minmax(0,1fr);gap:1px;padding:8px 16px 8px 4px;min-height:0}
+
+.r{display:flex;align-items:center;margin-bottom:1px}
+.n{width:84px;flex:none;font-size:12px;line-height:1.3}
+.c{flex:1;min-width:0;height:56px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:13px;line-height:1.3}
+
+#right .r{margin:0;min-height:0;align-items:stretch}
+#right .n{width:64px;align-self:center}
+#right .c{height:auto;border:0;padding:0;font-family:inherit;cursor:pointer;container-type:size;overflow:hidden}
+#right small{font-size:11px;display:none}
+@container(min-height:34px) and (min-width:42px){#right small{display:block}}
+@container(max-height:17px){#right .c span{font-size:10px;line-height:1}}
+
+.g{display:grid;gap:16px;margin-top:32px}
+.p{background:var(--bg-panel);border:1px solid var(--border-muted);border-radius:10px;padding:16px}
+.b{display:inline-block;padding:4px 12px;margin:0 6px 6px 0;border-radius:6px;border:1px solid transparent}
+/* One row of equal samples; it scrolls when the panel is too narrow. */
+.samples{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(50px,1fr);gap:4px;overflow-x:auto}
+.samples .b{margin:0;padding-inline:0;text-align:center;font-size:12px}
+.a{padding:6px 12px;border:1px solid;border-radius:6px;margin-bottom:6px}
+pre{margin:0;padding:12px 16px;border-radius:8px;background:var(--code-bg,var(--bg-subtle));font:14px/1.6 ui-monospace,monospace;overflow-x:auto}
+
+@media(max-width:900px){body{height:auto}
+main{display:flex;flex-direction:column-reverse}
+#right{padding:8px 16px;grid-auto-rows:44px}
+#left{overflow:visible}}
+
+</style>
+
+<header><h1>Color palettes</h1><nav id=p aria-label=Palette></nav><nav id=m aria-label=Mode></nav><nav id=t aria-label="Gray temperature"></nav><span id=copied aria-live=polite></span></header><main><section id=left aria-label=Comparison>
+<div id=comparison></div>
+<div class=g>
+<div class=p>
+<h2 style="margin-top:0">Text</h2><p>Primary text for reading.</p><p style="color:var(--fg-muted)">Muted text for details.</p><p style="color:var(--fg-subtle)">Subtle text for hints.</p>
+<h2>Solid</h2>
+<div class=samples>
+<span class=b style="background:var(--red-solid);color:var(--red-contrast)">red</span>
+<span class=b style="background:var(--orange-solid);color:var(--orange-contrast)">orange</span>
+<span class=b style="background:var(--yellow-solid);color:var(--yellow-contrast)">yellow</span>
+<span class=b style="background:var(--olive-solid);color:var(--olive-contrast)">olive</span>
+<span class=b style="background:var(--green-solid);color:var(--green-contrast)">green</span>
+<span class=b style="background:var(--emerald-solid);color:var(--emerald-contrast)">emerald</span>
+<span class=b style="background:var(--teal-solid);color:var(--teal-contrast)">teal</span>
+<span class=b style="background:var(--cyan-solid);color:var(--cyan-contrast)">cyan</span>
+<span class=b style="background:var(--sky-solid);color:var(--sky-contrast)">sky</span>
+<span class=b style="background:var(--blue-solid);color:var(--blue-contrast)">blue</span>
+<span class=b style="background:var(--indigo-solid);color:var(--indigo-contrast)">indigo</span>
+<span class=b style="background:var(--violet-solid);color:var(--violet-contrast)">violet</span>
+<span class=b style="background:var(--purple-solid);color:var(--purple-contrast)">purple</span>
+<span class=b style="background:var(--pink-solid);color:var(--pink-contrast)">pink</span>
+</div>
+<h2>Subtle</h2>
+<div class=samples>
+<span class=b style="background:var(--red-subtle);color:var(--red-fg);border-color:var(--red-border)">red</span>
+<span class=b style="background:var(--orange-subtle);color:var(--orange-fg);border-color:var(--orange-border)">orange</span>
+<span class=b style="background:var(--yellow-subtle);color:var(--yellow-fg);border-color:var(--yellow-border)">yellow</span>
+<span class=b style="background:var(--olive-subtle);color:var(--olive-fg);border-color:var(--olive-border)">olive</span>
+<span class=b style="background:var(--green-subtle);color:var(--green-fg);border-color:var(--green-border)">green</span>
+<span class=b style="background:var(--emerald-subtle);color:var(--emerald-fg);border-color:var(--emerald-border)">emerald</span>
+<span class=b style="background:var(--teal-subtle);color:var(--teal-fg);border-color:var(--teal-border)">teal</span>
+<span class=b style="background:var(--cyan-subtle);color:var(--cyan-fg);border-color:var(--cyan-border)">cyan</span>
+<span class=b style="background:var(--sky-subtle);color:var(--sky-fg);border-color:var(--sky-border)">sky</span>
+<span class=b style="background:var(--blue-subtle);color:var(--blue-fg);border-color:var(--blue-border)">blue</span>
+<span class=b style="background:var(--indigo-subtle);color:var(--indigo-fg);border-color:var(--indigo-border)">indigo</span>
+<span class=b style="background:var(--violet-subtle);color:var(--violet-fg);border-color:var(--violet-border)">violet</span>
+<span class=b style="background:var(--purple-subtle);color:var(--purple-fg);border-color:var(--purple-border)">purple</span>
+<span class=b style="background:var(--pink-subtle);color:var(--pink-fg);border-color:var(--pink-border)">pink</span>
+</div></div>
+<div class=p>
+<h2 style='margin-top:0'>Messages</h2>
+<div class=a style="background:var(--bg-error);color:var(--fg-error);border-color:var(--border-error)"><b>Error</b> The build failed.</div>
+<div class=a style="background:var(--bg-warning);color:var(--fg-warning);border-color:var(--border-warning)"><b>Warning</b> The disk is almost full.</div>
+<div class=a style="background:var(--bg-success);color:var(--fg-success);border-color:var(--border-success)"><b>Success</b> All tests passed.</div>
+<div class=a style="background:var(--bg-info);color:var(--fg-info);border-color:var(--border-info)"><b>Info</b> A new version is ready.</div>
+<div class=a style="background:var(--bg-hint);color:var(--fg-hint);border-color:var(--border-hint)"><b>Hint</b> Try the dark mode.</div>
+<h2>Code</h2><pre><span style="color:var(--syntax-comment)">// Noon in Cairo</span>
+<span style="color:var(--syntax-keyword)">import</span> <span style="color:var(--syntax-punctuation)">{</span> <span style="color:var(--syntax-variable)">sun</span> <span style="color:var(--syntax-punctuation)">}</span> <span style="color:var(--syntax-keyword)">from</span> <span style="color:var(--syntax-string)">'./sky.js'</span><span style="color:var(--syntax-punctuation)">;</span>
+
+<span style="color:var(--syntax-keyword)">export const</span> <span style="color:var(--syntax-function)">greet</span> <span style="color:var(--syntax-operator)">=</span> <span style="color:var(--syntax-punctuation)">(</span><span style="color:var(--syntax-parameter)">name</span><span style="color:var(--syntax-punctuation)">:</span> <span style="color:var(--syntax-type)">string</span><span style="color:var(--syntax-punctuation)">)</span> <span style="color:var(--syntax-operator)">=></span> <span style="color:var(--syntax-punctuation)">{</span>
+  <span style="color:var(--syntax-keyword)">if</span> <span style="color:var(--syntax-punctuation)">(</span><span style="color:var(--syntax-operator)">!</span><span style="color:var(--syntax-regexp)">/^[a-z]+$/i</span><span style="color:var(--syntax-punctuation)">.</span><span style="color:var(--syntax-function)">test</span><span style="color:var(--syntax-punctuation)">(</span><span style="color:var(--syntax-parameter)">name</span><span style="color:var(--syntax-punctuation)">))</span> <span style="color:var(--syntax-keyword)">return</span> <span style="color:var(--syntax-constant)">null</span><span style="color:var(--syntax-punctuation)">;</span>
+  <span style="color:var(--syntax-keyword)">return</span> <span style="color:var(--syntax-string)">`Hello, ${</span><span style="color:var(--syntax-parameter)">name</span><span style="color:var(--syntax-string)">}</span><span style="color:var(--syntax-escape)">\n</span><span style="color:var(--syntax-string)">`</span><span style="color:var(--syntax-punctuation)">;</span>
+<span style="color:var(--syntax-punctuation)">};</span>
+<span style="color:var(--syntax-function)">greet</span><span style="color:var(--syntax-punctuation)">(</span><span style="color:var(--syntax-string)">'Cairo'</span><span style="color:var(--syntax-punctuation)">,</span> <span style="color:var(--syntax-number)">12</span><span style="color:var(--syntax-punctuation)">);</span>
+
+<span style="color:var(--syntax-punctuation)">&lt;</span><span style="color:var(--syntax-tag)">a</span> <span style="color:var(--syntax-attribute)">href</span><span style="color:var(--syntax-operator)">=</span><span style="color:var(--syntax-string)">&quot;/noon&quot;</span><span style="color:var(--syntax-punctuation)">&gt;</span><span style="color:var(--syntax-variable)">Noon</span><span style="color:var(--syntax-punctuation)">&lt;/</span><span style="color:var(--syntax-tag)">a</span><span style="color:var(--syntax-punctuation)">&gt;</span>
+<span style="color:var(--syntax-deleted)">- const hour = 11;</span>
+<span style="color:var(--syntax-inserted)">+ const hour = 12;</span></pre></div></div>
+</section>
+<section id=right aria-label="Selected palette"></section></main>
+<script src="palettes.data.js"></script>
+<script>
+// Colors come from palettes.data.js, which build-page.sh makes from YAML.
+const $ = id => document.getElementById(id);
+const DATA = window.paletteData || { version: '', palettes: [] };
+const PALETTES = Object.fromEntries(DATA.palettes.map(p => [p.name, p]));
+// Left out of the page only; the palette file keeps them.
+for (const name of ['amber', 'emerald', 'rose', 'sky']) delete PALETTES.Tailwind?.colors[name];
+
+const TEMPERATURES = ['cold', 'cool', 'neutral', 'warm', 'hot'];
+// The YAML theme uses this temperature; the others replace it step by step.
+const BASE_TEMPERATURE = 'warm';
+
+const GROUPS = {
+	Gray: ['slate', 'gray', 'zinc', 'neutral', 'stone', 'mauve', 'sage', 'sand', 'cold', 'cool', 'warm', 'hot'],
+	Red: ['red', 'rose'], Orange: ['orange', 'amber'], Yellow: ['yellow'], Lime: ['lime', 'olive'],
+	Green: ['green', 'emerald'], Teal: ['teal'], Cyan: ['cyan', 'sky'], Blue: ['blue'], Indigo: ['indigo'],
+	Violet: ['violet'], Purple: ['purple'], Pink: ['pink'],
+};
+// The page leaves these out, except in Iris and Retina; the palette files keep them.
+const HIDDEN = ['indigo', 'iris', 'purple', 'grape', 'fuchsia', 'plum'];
+
+const isHidden = (palette, name) => !['Iris', 'Retina'].includes(palette.name) && HIDDEN.includes(name);
+const families = (palette, colors) => Object.entries(colors).filter(([name, steps]) => typeof steps === 'object' && !isHidden(palette, name));
+// Radix has separate light and dark scales.
+const hasModes = palette => Boolean(palette.colors.light?.gray);
+const colorsOf = (palette, mode) => hasModes(palette) ? palette.colors[mode] : palette.colors;
+const hasTemperatures = palette => TEMPERATURES.every(t => palette.colors[t]);
+
+function isDark(hex) {
+	const [r, g, b] = [1, 3, 5].map(i => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+	});
+	return .2126 * r + .7152 * g + .0722 * b <= .2;
+}
+
+function element(tag, className, ...children) {
+	const e = document.createElement(tag);
+	e.className = className;
+	e.append(...children);
+	return e;
+}
+
+function swatch(tag, step, hex, title) {
+	const e = element(tag, 'c', element('span', '', step));
+	e.title = `${title}: ${hex}`;
+	e.style.background = hex;
+	e.style.color = isDark(hex) ? '#fff' : '#000';
+	return e;
+}
+
+async function copy(text) {
+	try {
+		await navigator.clipboard.writeText(text);
+	} catch {
+		const area = document.createElement('textarea');
+		area.value = text;
+		document.body.append(area);
+		area.select();
+		document.execCommand('copy');
+		area.remove();
+	}
+	$('copied').textContent = `Copied ${text}`;
+}
+
+function showComparison() {
+	const compared = DATA.palettes.filter(p => !hasModes(p));
+	const groups = structuredClone(GROUPS);
+	const known = new Set(Object.values(groups).flat());
+	for (const p of compared) for (const [name] of families(p, p.colors)) {
+		if (!known.has(name)) { known.add(name); groups[name] = [name]; }
+	}
+	for (const [title, names] of Object.entries(groups)) {
+		$('comparison').append(element('h3', '', title));
+		for (const p of compared) for (const [name, steps] of families(p, p.colors)) {
+			if (!names.includes(name)) continue;
+			// One gray per palette: neutral, or gray where there is no neutral.
+			if (title === 'Gray' && name !== (p.colors.neutral ? 'neutral' : 'gray')) continue;
+			$('comparison').append(element('div', 'r',
+				element('span', 'n', element('b', '', p.name), document.createElement('br'), name),
+				...Object.entries(steps).map(([step, hex]) => swatch('span', step, hex, `${p.name} ${name} ${step}`))));
+		}
+	}
+}
+
+function themeOf(palette, mode, temperature) {
+	const theme = {};
+	const { semantic, syntax } = palette[mode];
+	for (const [group, tokens] of Object.entries({ ...semantic, syntax }))
+		for (const [token, hex] of Object.entries(tokens)) theme[`${group}-${token}`] = hex;
+	// Themes with purple tokens only: use the same steps of violet. Chakra has no
+	// violet, so it keeps its purple.
+	const { purple = {}, violet = {} } = colorsOf(palette, mode);
+	const toViolet = Object.fromEntries(Object.entries(purple).map(([step, hex]) => [hex, violet[step] ?? hex]));
+	for (const key of Object.keys(theme))
+		if (key.startsWith('purple-')) theme[key.replace('purple', 'violet')] ??= toViolet[theme[key]] ?? theme[key];
+	if (hasTemperatures(palette)) {
+		const steps = Object.fromEntries(Object.entries(palette.colors[BASE_TEMPERATURE]).map(([step, hex]) => [hex, step]));
+		for (const key in theme)
+			if (steps[theme[key]]) theme[key] = palette.colors[temperature][steps[theme[key]]];
+	}
+	return theme;
+}
+
+const saved = (() => {
+	try { return JSON.parse(sessionStorage.getItem('palettes')) || {}; } catch { return {}; }
+})();
+const state = {
+	p: PALETTES[saved.p] ? saved.p : PALETTES['Cairo Noon'] ? 'Cairo Noon' : Object.keys(PALETTES)[0],
+	m: saved.m || 'light',
+	t: TEMPERATURES.includes(saved.t) ? saved.t : BASE_TEMPERATURE,
+};
+
+function show() {
+	const palette = PALETTES[state.p], root = document.documentElement;
+	// Palettes do not all have the same tokens, so drop those of the last one.
+	root.style.cssText = '';
+	root.style.colorScheme = state.m;
+	const theme = themeOf(palette, state.m, state.t);
+	for (const [key, hex] of Object.entries(theme)) root.style.setProperty(`--${key}`, hex);
+	// Hide the samples of colors that the theme lacks, or that the page leaves out.
+	for (const sample of document.querySelectorAll('.b')) {
+		const name = sample.textContent;
+		// Violet stands in for a purple that is shown under its own name.
+		const isCopy = name === 'violet' && !palette.colors.violet && palette.colors.purple && !isHidden(palette, 'purple');
+		sample.style.display = theme[`${name}-solid`] && !isHidden(palette, name) && !isCopy ? '' : 'none';
+	}
+	$('t').hidden = !hasTemperatures(palette);
+	// The samples sit on step 50 of the chosen temperature, with code on step
+	// 100. Dark mode, and palettes without temperatures, use the theme's panel,
+	// with code on its primary or subtle background.
+	const grays = state.m === 'light' && hasTemperatures(palette) ? palette.colors[state.t] : {};
+	for (const card of document.querySelectorAll('.p')) card.style.background = grays[50] ?? '';
+	root.style.setProperty('--code-bg', grays[100] ?? (state.m === 'dark' ? 'var(--bg-primary)' : ''));
+	for (const id of 'pmt') for (const b of $(id).children) b.setAttribute('aria-pressed', b.value === state[id]);
+
+	// Olive is a gray in Radix and a hue elsewhere.
+	const all = families(palette, colorsOf(palette, state.m)), isGray = ([name]) => GROUPS.Gray.includes(name) || (name === 'olive' && hasModes(palette));
+	const prefix = hasModes(palette) ? `--color-${state.m}-` : '--color-';
+	$('right').replaceChildren(...[...all.filter(f => !isGray(f)), ...all.filter(isGray)].map(([name, steps]) =>
+		element('div', 'r', element('span', 'n', name), ...Object.entries(steps).map(([step, hex]) => {
+			const variable = `${prefix}${name}-${step}`, b = swatch('button', step, hex, variable);
+			b.append(element('small', '', hex.slice(1)));
+			b.onclick = () => copy(`var(${variable})`);
+			return b;
+		}))));
+}
+
+function addButtons(id, values) {
+	for (const value of values) {
+		const b = element('button', '', value[0].toUpperCase() + value.slice(1));
+		b.value = value;
+		b.onclick = () => { state[id] = value; show(); };
+		$(id).append(b);
+	}
+}
+
+if (DATA.palettes.length) {
+	addButtons('p', Object.keys(PALETTES));
+	addButtons('m', ['light', 'dark']);
+	addButtons('t', TEMPERATURES);
+	showComparison();
+	show();
+	$('left').scrollTop = saved.left || 0;
+	scrollTo(0, saved.page || 0);
+} else {
+	$('left').replaceChildren(element('p', '', 'No colors found. Run build-page.sh, then reload.'));
+}
+
+// Reload when the data changes. A script tag works on file:// pages, where
+// fetch does not.
+setInterval(() => {
+	if (document.hidden) return;
+	const s = document.createElement('script');
+	s.src = `palettes.data.js?${Date.now()}`;
+	s.onerror = () => s.remove();
+	s.onload = () => {
+		s.remove();
+		if (window.paletteData.version === DATA.version) return;
+		try {
+			sessionStorage.setItem('palettes', JSON.stringify({ ...state, left: $('left').scrollTop, page: scrollY }));
+		} catch {}
+		location.reload();
+	};
+	document.head.append(s);
+}, 2000);
+</script></html>

@@ -1,0 +1,24 @@
+# Files that palettes/export.sh writes beside each YAML palette. Only the YAML
+# files are the source, so a new palette needs no change here.
+/palettes/*/*.css
+/palettes/*/*.flat.yaml
+/palettes/*/*.go
+/palettes/*/*.h
+/palettes/*/*.js
+/palettes/*/*.json
+/palettes/*/*.lua
+/palettes/*/*.py
+/palettes/*/*.rs
+/palettes/*/*.toml
+/palettes/*/*.ts
+
+# Kept by hand, not generated.
+!/palettes/opencolor/opencolor.arrays.json
+
+# Data for the pages, from build-page.sh and build-terminal.sh.
+/palettes/palettes.data.js
+/terminal/terminal.data.js
+
+# Temporary files of the scripts.
+/palettes/.*.tmp
+/terminal/.*.tmp

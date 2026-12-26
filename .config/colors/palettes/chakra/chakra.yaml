@@ -1,4 +1,4 @@
-# Chakra UI v3 Color Definitions
+# Chakra UI Color Definitions
 # All color values are converted to standard Hex
 # Semantic tokens are linked directly to base tokens using YAML anchors.
 
@@ -147,9 +147,9 @@ colors:
     900: &color-pink-900 "#45061f"
     950: &color-pink-950 "#2c0514"
 
-# ==== Semantic Color Palette ==================================================
-semantic:
-  light:
+# ==== Light and Dark Themes ===================================================
+light:
+  semantic:
     bg:
       primary: *color-white
       subtle: *color-gray-50
@@ -273,7 +273,9 @@ semantic:
       solid: *color-cyan-600
       focusRing: *color-cyan-500
       border: *color-cyan-500
-  dark:
+
+dark:
+  semantic:
     bg:
       primary: *color-black
       subtle: *color-gray-950
@@ -397,3 +399,29 @@ semantic:
       solid: *color-cyan-600
       focusRing: *color-cyan-500
       border: *color-cyan-400
+
+# Semantic color that is also the accent, unless convert.sh gets another one.
+accent: teal
+
+# Text colors for code, in both modes, as references to the semantic colors
+# above: each mode takes its own color.
+syntax:
+  comment: semantic.fg.muted
+  keyword: semantic.purple.fg
+  operator: semantic.fg.muted
+  punctuation: semantic.fg.muted
+  variable: semantic.fg.primary
+  property: semantic.fg.primary
+  parameter: semantic.orange.fg
+  function: semantic.blue.fg
+  type: semantic.cyan.fg
+  string: semantic.green.fg
+  escape: semantic.orange.fg
+  regexp: semantic.orange.fg
+  number: semantic.pink.fg
+  constant: semantic.pink.fg
+  tag: semantic.blue.fg
+  attribute: semantic.orange.fg
+  inserted: semantic.green.fg
+  deleted: semantic.red.fg
+  invalid: semantic.red.fg

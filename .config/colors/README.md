@@ -11,7 +11,7 @@ Design systems establish predictable, accessible visual hierarchies using
 numerical color scales and semantic aliases. This repository organizes color
 definitions from:
 
-- **[Chakra UI](https://chakra-ui.com/) (v3)** – Balanced scales with semantic
+- **[Chakra UI](https://chakra-ui.com/)** – Balanced scales with semantic
   component states and neutral dark bases.
 - **[Open Color](https://yeun.github.io/open-color/)** – Clean, vibrant 10-step
   UI color scales optimized for standard interfaces.
@@ -25,17 +25,34 @@ definitions from:
 
 ```plaintext
 ~/.config/colors/
-├── chakra/
-│   └── v3/
-│       ├── chakra.v3.colors.json   # Flat hex tokens in JSON format
-│       └── chakra.v3.colors.yaml   # Base colors and light/dark semantic tokens
-├── opencolor/
-│   ├── opencolor.json              # Array-based 10-step color scales
-│   └── opencolor.yaml              # Keyed swatches and semantic token mappings
-├── radix/
-│   └── radix.yaml                  # 12-step functional light/dark scales & semantic tokens
-└── tailwind/
-    └── tailwind.yaml               # 50–950 color steps and light/dark semantic tokens
+├── .gitignore                          # Ignores the generated files
+├── AGENTS.md                           # Design decisions and their reasons
+├── palettes/                           # Palettes for interfaces
+│   ├── caironoon/
+│   │   └── caironoon.yaml              # Cairo Noon (draft)
+│   ├── chakra/
+│   │   └── chakra.yaml                 # Base colors and light/dark semantic tokens
+│   ├── iris/
+│   │   └── iris.yaml                   # Iris, spaced evenly for the eye (draft)
+│   ├── opencolor/
+│   │   ├── opencolor.arrays.json       # Array-based 10-step color scales
+│   │   └── opencolor.yaml              # Keyed swatches and semantic token mappings
+│   ├── radix/
+│   │   └── radix.yaml                  # 12-step functional light/dark scales & semantic tokens
+│   ├── retina/
+│   │   └── retina.yaml                 # Retina, hues that look like their names (draft)
+│   ├── tailwind/
+│   │   └── tailwind.yaml               # 50–950 color steps and light/dark semantic tokens
+│   ├── build-page.sh                   # Builds the colors that the page shows
+│   ├── convert.sh                      # Converts one palette to another format
+│   ├── export.sh                       # Writes palettes as files for other programs
+│   └── palettes.html                   # Compares the palettes
+└── terminal/                           # 16-color terminal schemes
+    ├── pupil/
+    │   └── pupil.yaml                  # Six colors, regular and bright (draft)
+    ├── build-terminal.sh               # Builds the colors that the page shows
+    ├── export-terminal.sh              # Writes theme files for terminals
+    └── terminal.html                   # Previews the color schemes
 ```
 
 ## 🏗️ Token Architecture
@@ -53,7 +70,7 @@ flowchart TD
     end
 
     subgraph Semantic ["Semantic Layer (*alias)"]
-        Themes["Themes (Light / Dark)"]
+        Themes["Semantic colors (in light and dark)"]
         BG["bg (primary, subtle, muted, panel, ...)"]
         FG["fg (primary, muted, subtle, inverted, ...)"]
         Border["border (primary, subtle, error, ...)"]
@@ -65,14 +82,48 @@ flowchart TD
         Themes --> Accents
     end
 
+    subgraph Syntax ["Syntax Layer (*alias)"]
+        Code["Text colors for code (in light and dark)"]
+    end
+
     subgraph Consumption ["UI Consumers"]
         Themes_Output["Theme Generators / Wasm / App Styles"]
         Components["Buttons, Cards, Inputs, Modals"]
     end
 
     Steps -->|Referenced by Anchor| Themes
+    Steps -->|Referenced by Anchor| Code
     Semantic --> Consumption
+    Syntax --> Consumption
 ```
+
+### File Layout
+
+Each palette file has the base colors, two modes with colors for interfaces, and
+one set of colors for code:
+
+```yaml
+colors: # base scales
+light:
+  semantic: # bg, fg, border, gray, and one group per hue
+dark:
+  semantic:
+accent: cyan # semantic color that is also the accent
+syntax: # text colors for code, as references to semantic
+```
+
+The accent is written once, by name. `convert.sh` and `export.sh` copy that
+color to `accent` in each mode: `accent.solid`, `accent.fg`, and so on.
+
+| Palette    | Accent   |
+| ---------- | -------- |
+| Cairo Noon | `teal`   |
+| Chakra     | `teal`   |
+| Iris       | `cyan`   |
+| Open Color | `teal`   |
+| Radix      | `teal`   |
+| Retina     | `teal`   |
+| Tailwind   | `teal`   |
 
 ### Unified Semantic Token Keys
 
@@ -85,14 +136,47 @@ Each palette standardizes on the following core semantic tokens:
 | `border`    | `primary`, `muted`, `subtle`, `emphasized`, `inverted`, `error`, `warning`, `success`, `info`, `hint`          | Element outlines, dividers, and card borders               |
 | `[hue]`     | `contrast`, `fg`, `subtle`, `muted`, `emphasized`, `solid`, `focusRing`, `border`                              | Component-level token suites for interactive accents       |
 
+### Syntax Token Keys
+
+Every palette has the same `syntax` keys. Each one is a reference to a semantic
+color, so a change there reaches the code too. The same reference gives the
+light color in light mode and the dark color in dark mode:
+
+```yaml
+syntax:
+  keyword: semantic.violet.fg
+```
+
+YAML has no alias of an alias, so these are plain paths: a YAML parser returns
+them as text. `convert.sh` replaces them with colors, or with `var()` in
+CSS. Its output has `light.syntax` and `dark.syntax`, each with its own colors.
+
+| Keys                               | Color          |
+| ---------------------------------- | -------------- |
+| `keyword`                          | violet, purple |
+| `function`, `tag`                  | blue           |
+| `type`                             | cyan           |
+| `string`, `inserted`               | green, emerald |
+| `parameter`, `attribute`, `escape` | orange         |
+| `regexp`                           | orange         |
+| `number`, `constant`               | pink           |
+| `deleted`, `invalid`               | red            |
+| `variable`, `property`             | `fg.primary`   |
+| `operator`, `punctuation`          | `fg.muted`     |
+| `comment`                          | `fg.subtle`    |
+
+Hues use their `fg` color. `comment` uses `fg.subtle`, or `fg.muted` where the
+subtle gray has less than 4.5:1 on the background. In light mode, two palettes
+have text colors below 4.5:1: Radix (4.3:1) and Open Color (4.1:1).
+
 ## 🎨 Included Palettes
 
-### ⚡ Chakra UI (v3)
+### ⚡ Chakra UI
 
 - **Original Project**: [Website](https://chakra-ui.com/) ·
   [GitHub](https://github.com/chakra-ui/chakra-ui) ·
   [Color Tokens Guide](https://chakra-ui.com/docs/theming/colors)
-- **Path**: `chakra/v3/chakra.v3.colors.yaml` & `chakra.v3.colors.json`
+- **Path**: `palettes/chakra/chakra.yaml`
 - **Scale**: `50`, `100`, `200`, `300`, `400`, `500`, `600`, `700`, `800`,
   `900`, `950`
 - **Neutral Base**: Black is configured as `#09090b` (zinc-tinted dark base).
@@ -104,19 +188,20 @@ Each palette standardizes on the following core semantic tokens:
 - **Original Project**: [Website](https://yeun.github.io/open-color/) ·
   [GitHub](https://github.com/yeun/open-color) ·
   [Color Specification](https://yeun.github.io/open-color/)
-- **Path**: `opencolor/opencolor.yaml` & `opencolor.json`
+- **Path**: `palettes/opencolor/opencolor.yaml` &
+  `opencolor.arrays.json`
 - **Scale**: `0` through `9` (10 steps)
 - **Hues**: `gray`, `red`, `pink`, `grape`, `violet`, `indigo`, `blue`, `cyan`,
   `teal`, `green`, `lime`, `yellow`, `orange`.
 - **JSON Structure**: Array-indexed hex values for direct index lookup
-  (`opencolor.json`).
+  (`opencolor.arrays.json`).
 
 ### 📐 Radix Colors
 
 - **Original Project**: [Website & Playground](https://www.radix-ui.com/colors)
   · [GitHub](https://github.com/radix-ui/colors) ·
   [12-Step Scale Guide](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale)
-- **Path**: `radix/radix.yaml`
+- **Path**: `palettes/radix/radix.yaml`
 - **Scale**: `1` through `12` (12-step functional scale)
 - **Roles per Step**:
   - `1–2`: App and page backgrounds (subtle canvas)
@@ -134,7 +219,7 @@ Each palette standardizes on the following core semantic tokens:
 - **Original Project**: [Website](https://tailwindcss.com/) ·
   [GitHub](https://github.com/tailwindlabs/tailwindcss) ·
   [Default Colors Reference](https://tailwindcss.com/docs/customizing-colors)
-- **Path**: `tailwind/tailwind.yaml`
+- **Path**: `palettes/tailwind/tailwind.yaml`
 - **Scale**: `50`, `100`, `200`, `300`, `400`, `500`, `600`, `700`, `800`,
   `900`, `950`
 - **Gray Variations**: 5 dedicated gray families (`slate`, `gray`, `zinc`,
@@ -147,10 +232,10 @@ Each palette standardizes on the following core semantic tokens:
 
 | Palette          | Steps         | Light / Dark Scale Definition        | Semantic Tokens   | Formats    | Primary Strength                    |
 | ---------------- | ------------- | ------------------------------------ | ----------------- | ---------- | ----------------------------------- |
-| **Chakra UI v3** | 11 (`50-950`) | Single scale + dark semantic aliases | ✅ (Light & Dark) | YAML, JSON | Modern component token ergonomics   |
+| **Chakra UI**    | 11 (`50-950`) | Single scale + dark semantic aliases | ✅ (Light & Dark) | YAML, JSON | Modern component token ergonomics   |
 | **Open Color**   | 10 (`0-9`)    | Single scale + semantic aliases      | ✅ (Light & Dark) | YAML, JSON | Compact, simple 10-step indexing    |
-| **Radix Colors** | 12 (`1-12`)   | Independent light and dark scales    | ✅ (Light & Dark) | YAML       | Contrast-tested functional UI roles |
-| **Tailwind CSS** | 11 (`50-950`) | Single scale + semantic aliases      | ✅ (Light & Dark) | YAML       | Broadest variety of hues and grays  |
+| **Radix Colors** | 12 (`1-12`)   | Independent light and dark scales    | ✅ (Light & Dark) | YAML, JSON | Contrast-tested functional UI roles |
+| **Tailwind CSS** | 11 (`50-950`) | Single scale + semantic aliases      | ✅ (Light & Dark) | YAML, JSON | Broadest variety of hues and grays  |
 
 ## 🛠️ Usage & Integration
 
@@ -160,13 +245,13 @@ Query base colors or resolved semantic tokens directly from the terminal:
 
 ```bash
 # Query Tailwind slate-500
-yq '.colors.slate.500' ~/.config/colors/tailwind/tailwind.yaml
+yq '.colors.slate.500' ~/.config/colors/palettes/tailwind/tailwind.yaml
 
 # Query Radix light primary background
-yq '.semantic.light.bg.primary' ~/.config/colors/radix/radix.yaml
+yq '.light.semantic.bg.primary' ~/.config/colors/palettes/radix/radix.yaml
 
-# Query Chakra v3 dark mode surface panel
-yq '.semantic.dark.bg.panel' ~/.config/colors/chakra/v3/chakra.v3.colors.yaml
+# Query Chakra dark mode surface panel
+yq '.dark.semantic.bg.panel' ~/.config/colors/palettes/chakra/chakra.yaml
 ```
 
 ### Python (`PyYAML`)
@@ -175,7 +260,7 @@ yq '.semantic.dark.bg.panel' ~/.config/colors/chakra/v3/chakra.v3.colors.yaml
 import yaml
 from pathlib import Path
 
-config_path = Path.home() / ".config/colors/tailwind/tailwind.yaml"
+config_path = Path.home() / ".config/colors/palettes/tailwind/tailwind.yaml"
 
 with open(config_path, "r", encoding="utf-8") as f:
     # PyYAML automatically resolves anchors and aliases
@@ -185,7 +270,7 @@ with open(config_path, "r", encoding="utf-8") as f:
 print("Slate 500:", palette["colors"]["slate"][500])
 
 # Access semantic token
-print("Dark primary background:", palette["semantic"]["dark"]["bg"]["primary"])
+print("Dark primary background:", palette["dark"]["semantic"]["bg"]["primary"])
 ```
 
 ### Node.js (`yaml`)
@@ -197,15 +282,15 @@ import { join } from "node:path";
 import YAML from "yaml";
 
 const file = readFileSync(
-  join(homedir(), ".config/colors/radix/radix.yaml"),
+  join(homedir(), ".config/colors/palettes/radix/radix.yaml"),
   "utf8",
 );
 
 // Parsed document automatically resolves anchor references
 const tokens = YAML.parse(file);
 
-console.log("Light BG Panel:", tokens.semantic.light.bg.panel);
-console.log("Dark Solid Blue:", tokens.semantic.dark.blue.solid);
+console.log("Light BG Panel:", tokens.light.semantic.bg.panel);
+console.log("Dark Solid Blue:", tokens.dark.semantic.blue.solid);
 ```
 
 > [!TIP]
@@ -214,15 +299,52 @@ console.log("Dark Solid Blue:", tokens.semantic.dark.blue.solid);
 > tokens resolve directly to their hexadecimal strings.
 
 > [!NOTE]
-> The JSON files (`chakra.v3.colors.json` and `opencolor.json`) provide
-> flattened representations without anchors for environments that prefer
-> standard JSON.
+> The JSON files hold the same colors without anchors, for environments that
+> prefer standard JSON. `opencolor.arrays.json` is older and different: it has
+> only the base colors, as arrays.
+
+## 📤 Files for Other Programs
+
+`export.sh` writes each palette in other formats, beside its YAML file.
+Run it again after a change in the YAML:
+
+```bash
+# Every palette, in every format
+~/.config/colors/palettes/export.sh
+
+# Some formats of some palettes
+~/.config/colors/palettes/export.sh -f css,lua iris retina
+```
+
+| Format      | File             | Example                            |
+| ----------- | ---------------- | ---------------------------------- |
+| `css`       | `iris.css`       | `var(--syntax-keyword)`            |
+| `flat.yaml` | `iris.flat.yaml` | `light.syntax.keyword: "#6d4787"`  |
+| `go`        | `iris.go`        | `iris.LightSyntaxKeyword`          |
+| `h`         | `iris.h`         | `IRIS_LIGHT_SYNTAX_KEYWORD`        |
+| `js`        | `iris.js`        | `light.syntax.keyword`             |
+| `json`      | `iris.json`      | `.light.syntax.keyword`            |
+| `lua`       | `iris.lua`       | `iris.light.syntax.keyword`        |
+| `py`        | `iris.py`        | `iris.light["syntax"]["keyword"]`  |
+| `rs`        | `iris.rs`        | `iris::LIGHT_SYNTAX_KEYWORD`       |
+| `toml`      | `iris.toml`      | `keyword` in `[light.syntax]`      |
+| `ts`        | `iris.ts`        | `light.syntax.keyword`, with types |
+
+Git ignores these files, through `.gitignore`. After a fresh clone, run
+`export.sh` for them, and `build-page.sh` for the colors of the page.
+
+Every file has the accent of its palette. To use another semantic color, add
+`-a`:
+
+```bash
+~/.config/colors/palettes/export.sh -a blue iris
+```
 
 ## 🔗 References & Original Projects
 
 | Project            | Official Website                                                | GitHub Repository                                                       | Color Documentation / Spec                                                                                    | License |
 | ------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------- |
-| **Chakra UI (v3)** | [chakra-ui.com](https://chakra-ui.com/)                         | [chakra-ui/chakra-ui](https://github.com/chakra-ui/chakra-ui)           | [Chakra Theming & Colors](https://chakra-ui.com/docs/theming/colors)                                          | MIT     |
+| **Chakra UI**      | [chakra-ui.com](https://chakra-ui.com/)                         | [chakra-ui/chakra-ui](https://github.com/chakra-ui/chakra-ui)           | [Chakra Theming & Colors](https://chakra-ui.com/docs/theming/colors)                                          | MIT     |
 | **Open Color**     | [yeun.github.io/open-color](https://yeun.github.io/open-color/) | [yeun/open-color](https://github.com/yeun/open-color)                   | [Open Color Spec](https://yeun.github.io/open-color/)                                                         | MIT     |
 | **Radix Colors**   | [radix-ui.com/colors](https://www.radix-ui.com/colors)          | [radix-ui/colors](https://github.com/radix-ui/colors)                   | [12-Step Scale Composition](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) | MIT     |
 | **Tailwind CSS**   | [tailwindcss.com](https://tailwindcss.com/)                     | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss) | [Tailwind Color Palette Reference](https://tailwindcss.com/docs/customizing-colors)                           | MIT     |

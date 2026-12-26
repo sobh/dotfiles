@@ -1,0 +1,628 @@
+# Retina color palette (draft)
+# Fourteen hues that look like their names. Distances between hues are not
+# equal; for equal distances, use Iris. Red and the grays are the same as in
+# Iris.
+# Every family has the same luminance at the same step, so one step gives one
+# contrast in every color: on white, step 500 has at least 3:1, 600 at least
+# 5:1, and 700 at least 7:1. Yellow is the exception: it is only yellow when it
+# is light, so its steps up to 600 are lighter, and its solid color is step 400
+# with dark text. From step 700 it follows the rule.
+# Olive is less saturated than the other hues, to keep it apart from yellow and
+# green.
+# Grays come in five temperatures: cold, cool, neutral, warm, and hot. The
+# semantic tokens use "warm".
+
+colors:
+  white: &color-white "#ffffff"
+  black: &color-black "#000000"
+  # ---- Gray temperatures -----------------------------------------------------
+  cold:
+    50: &color-cold-50 "#f4f8ff"
+    100: &color-cold-100 "#e7effa"
+    200: &color-cold-200 "#d3e0f0"
+    300: &color-cold-300 "#b8c9df"
+    400: &color-cold-400 "#97acc6"
+    500: &color-cold-500 "#778ca7"
+    600: &color-cold-600 "#596d86"
+    700: &color-cold-700 "#465870"
+    800: &color-cold-800 "#354458"
+    900: &color-cold-900 "#263243"
+    950: &color-cold-950 "#19222e"
+  cool:
+    50: &color-cool-50 "#f5f8fb"
+    100: &color-cool-100 "#eaeef3"
+    200: &color-cool-200 "#d9dfe7"
+    300: &color-cool-300 "#c0c9d4"
+    400: &color-cool-400 "#a1abb8"
+    500: &color-cool-500 "#818b98"
+    600: &color-cool-600 "#636c79"
+    700: &color-cool-700 "#4f5863"
+    800: &color-cool-800 "#3c444d"
+    900: &color-cool-900 "#2c323a"
+    950: &color-cool-950 "#1e2228"
+  neutral:
+    50: &color-neutral-50 "#f8f8f8"
+    100: &color-neutral-100 "#eeeeee"
+    200: &color-neutral-200 "#dedede"
+    300: &color-neutral-300 "#c8c8c8"
+    400: &color-neutral-400 "#aaaaaa"
+    500: &color-neutral-500 "#8a8a8a"
+    600: &color-neutral-600 "#6b6b6b"
+    700: &color-neutral-700 "#575757"
+    800: &color-neutral-800 "#434343"
+    900: &color-neutral-900 "#313131"
+    950: &color-neutral-950 "#222222"
+  warm:
+    50: &color-warm-50 "#faf8ed"
+    100: &color-warm-100 "#f1eedd"
+    200: &color-warm-200 "#e4dec8"
+    300: &color-warm-300 "#d0c7ae"
+    400: &color-warm-400 "#b3a990"
+    500: &color-warm-500 "#938972"
+    600: &color-warm-600 "#756a56"
+    700: &color-warm-700 "#605645"
+    800: &color-warm-800 "#4a4234"
+    900: &color-warm-900 "#383025"
+    950: &color-warm-950 "#262118"
+  hot:
+    50: &color-hot-50 "#fcf8e2"
+    100: &color-hot-100 "#f5eece"
+    200: &color-hot-200 "#eadeb1"
+    300: &color-hot-300 "#d9c793"
+    400: &color-hot-400 "#bda874"
+    500: &color-hot-500 "#9d8857"
+    600: &color-hot-600 "#7e693e"
+    700: &color-hot-700 "#685430"
+    800: &color-hot-800 "#524123"
+    900: &color-hot-900 "#3e2f17"
+    950: &color-hot-950 "#2b200e"
+  # ---- Hues ------------------------------------------------------------------
+  red:
+    50: &color-red-50 "#fff6f6"
+    100: &color-red-100 "#ffe9e8"
+    200: &color-red-200 "#ffd4d2"
+    300: &color-red-300 "#feb5b2"
+    400: &color-red-400 "#fe8782"
+    500: &color-red-500 "#f64d4d"
+    600: &color-red-600 "#d0242a"
+    700: &color-red-700 "#ab1b20"
+    800: &color-red-800 "#851719"
+    900: &color-red-900 "#611514"
+    950: &color-red-950 "#401210"
+
+  orange:
+    50: &color-orange-50 "#fef7f2"
+    100: &color-orange-100 "#fcebde"
+    200: &color-orange-200 "#fbd7c0"
+    300: &color-orange-300 "#faba94"
+    400: &color-orange-400 "#fa8d4f"
+    500: &color-orange-500 "#e26516"
+    600: &color-orange-600 "#b34c0f"
+    700: &color-orange-700 "#943b0a"
+    800: &color-orange-800 "#762c06"
+    900: &color-orange-900 "#5a1e03"
+    950: &color-orange-950 "#401302"
+
+  yellow:
+    50: &color-yellow-50 "#fcfbec"
+    100: &color-yellow-100 "#fbf4cf"
+    200: &color-yellow-200 "#feeba0"
+    300: &color-yellow-300 "#fede78"
+    400: &color-yellow-400 "#fdcb33"
+    500: &color-yellow-500 "#e3af21"
+    600: &color-yellow-600 "#ab7d15"
+    700: &color-yellow-700 "#75500a"
+    800: &color-yellow-800 "#5e3c06"
+    900: &color-yellow-900 "#492b03"
+    950: &color-yellow-950 "#351b02"
+
+  olive:
+    50: &color-olive-50 "#f8f8f4"
+    100: &color-olive-100 "#edefe4"
+    200: &color-olive-200 "#dde0ca"
+    300: &color-olive-300 "#c7cba4"
+    400: &color-olive-400 "#a9af6b"
+    500: &color-olive-500 "#8a8f43"
+    600: &color-olive-600 "#6c6f33"
+    700: &color-olive-700 "#585a28"
+    800: &color-olive-800 "#44461d"
+    900: &color-olive-900 "#323314"
+    950: &color-olive-950 "#22230b"
+
+  green:
+    50: &color-green-50 "#f4faf3"
+    100: &color-green-100 "#e3f2e3"
+    200: &color-green-200 "#c9e6c8"
+    300: &color-green-300 "#a1d5a0"
+    400: &color-green-400 "#62bd64"
+    500: &color-green-500 "#239f2e"
+    600: &color-green-600 "#197c25"
+    700: &color-green-700 "#12651e"
+    800: &color-green-800 "#0c4e17"
+    900: &color-green-900 "#073a10"
+    950: &color-green-950 "#032809"
+
+  emerald:
+    50: &color-emerald-50 "#f3faf6"
+    100: &color-emerald-100 "#e1f2e8"
+    200: &color-emerald-200 "#c4e6d3"
+    300: &color-emerald-300 "#98d5b5"
+    400: &color-emerald-400 "#4abe89"
+    500: &color-emerald-500 "#1a9d69"
+    600: &color-emerald-600 "#127b52"
+    700: &color-emerald-700 "#0c6443"
+    800: &color-emerald-800 "#084d34"
+    900: &color-emerald-900 "#043926"
+    950: &color-emerald-950 "#022719"
+
+  teal:
+    50: &color-teal-50 "#f2faf8"
+    100: &color-teal-100 "#def2ee"
+    200: &color-teal-200 "#bee6df"
+    300: &color-teal-300 "#8ad6c9"
+    400: &color-teal-400 "#22beab"
+    500: &color-teal-500 "#1a9b8b"
+    600: &color-teal-600 "#12796d"
+    700: &color-teal-700 "#0d6258"
+    800: &color-teal-800 "#084c45"
+    900: &color-teal-900 "#043833"
+    950: &color-teal-950 "#022723"
+
+  cyan:
+    50: &color-cyan-50 "#f1fafa"
+    100: &color-cyan-100 "#ddf2f4"
+    200: &color-cyan-200 "#bce6ec"
+    300: &color-cyan-300 "#88d4e0"
+    400: &color-cyan-400 "#1dbad1"
+    500: &color-cyan-500 "#1697ac"
+    600: &color-cyan-600 "#0f7688"
+    700: &color-cyan-700 "#0a6070"
+    800: &color-cyan-800 "#064a58"
+    900: &color-cyan-900 "#033743"
+    950: &color-cyan-950 "#02252f"
+
+  sky:
+    50: &color-sky-50 "#f2f9fd"
+    100: &color-sky-100 "#dff0fa"
+    200: &color-sky-200 "#c0e3f8"
+    300: &color-sky-300 "#91d0f4"
+    400: &color-sky-400 "#38b5f2"
+    500: &color-sky-500 "#1593cc"
+    600: &color-sky-600 "#0e72a2"
+    700: &color-sky-700 "#095d86"
+    800: &color-sky-800 "#05486a"
+    900: &color-sky-900 "#033551"
+    950: &color-sky-950 "#02243a"
+
+  blue:
+    50: &color-blue-50 "#f4f8ff"
+    100: &color-blue-100 "#e3effe"
+    200: &color-blue-200 "#cbe0fd"
+    300: &color-blue-300 "#a7cafc"
+    400: &color-blue-400 "#78abfa"
+    500: &color-blue-500 "#4387f9"
+    600: &color-blue-600 "#0f62ea"
+    700: &color-blue-700 "#0d4ec5"
+    800: &color-blue-800 "#0f3c99"
+    900: &color-blue-900 "#102d6f"
+    950: &color-blue-950 "#0e1f48"
+
+  indigo:
+    50: &color-indigo-50 "#f6f8fe"
+    100: &color-indigo-100 "#eaedfe"
+    200: &color-indigo-200 "#d6ddfd"
+    300: &color-indigo-300 "#bbc5fb"
+    400: &color-indigo-400 "#98a4f9"
+    500: &color-indigo-500 "#757ef6"
+    600: &color-indigo-600 "#5954f0"
+    700: &color-indigo-700 "#4943c6"
+    800: &color-indigo-800 "#393499"
+    900: &color-indigo-900 "#2a286f"
+    950: &color-indigo-950 "#1c1c48"
+
+  violet:
+    50: &color-violet-50 "#f8f7fe"
+    100: &color-violet-100 "#eeecfd"
+    200: &color-violet-200 "#e0dafc"
+    300: &color-violet-300 "#cbc1f9"
+    400: &color-violet-400 "#b09df6"
+    500: &color-violet-500 "#9674f3"
+    600: &color-violet-600 "#7e48e7"
+    700: &color-violet-700 "#6739be"
+    800: &color-violet-800 "#502d93"
+    900: &color-violet-900 "#3a226b"
+    950: &color-violet-950 "#271945"
+
+  purple:
+    50: &color-purple-50 "#faf7fe"
+    100: &color-purple-100 "#f4eafd"
+    200: &color-purple-200 "#ead7fb"
+    300: &color-purple-300 "#dcbbf8"
+    400: &color-purple-400 "#ca93f5"
+    500: &color-purple-500 "#b764f1"
+    600: &color-purple-600 "#9a3bd5"
+    700: &color-purple-700 "#7e2faf"
+    800: &color-purple-800 "#622588"
+    900: &color-purple-900 "#471d62"
+    950: &color-purple-950 "#2f1640"
+
+  pink:
+    50: &color-pink-50 "#fef6f9"
+    100: &color-pink-100 "#fde8f1"
+    200: &color-pink-200 "#fcd3e4"
+    300: &color-pink-300 "#fab4d1"
+    400: &color-pink-400 "#f984b8"
+    500: &color-pink-500 "#ef489c"
+    600: &color-pink-600 "#ca1b7b"
+    700: &color-pink-700 "#a71362"
+    800: &color-pink-800 "#82114b"
+    900: &color-pink-900 "#5f1236"
+    950: &color-pink-950 "#3f1024"
+
+light:
+  semantic:
+    bg:
+      primary: *color-warm-50
+      subtle: *color-warm-100
+      muted: *color-warm-200
+      emphasized: *color-warm-300
+      inverted: *color-warm-950
+      panel: *color-white
+      error: *color-red-100
+      warning: *color-yellow-100
+      success: *color-green-100
+      info: *color-blue-100
+      hint: *color-violet-100
+    fg:
+      primary: *color-warm-950
+      muted: *color-warm-700
+      subtle: *color-warm-600
+      inverted: *color-warm-50
+      error: *color-red-700
+      warning: *color-yellow-700
+      success: *color-green-700
+      info: *color-blue-700
+      hint: *color-violet-700
+    border:
+      primary: *color-warm-300
+      muted: *color-warm-200
+      subtle: *color-warm-100
+      emphasized: *color-warm-400
+      inverted: *color-warm-800
+      error: *color-red-600
+      warning: *color-yellow-600
+      success: *color-green-600
+      info: *color-blue-600
+      hint: *color-violet-600
+    gray:
+      contrast: *color-warm-50
+      fg: *color-warm-700
+      subtle: *color-warm-100
+      muted: *color-warm-200
+      emphasized: *color-warm-300
+      solid: *color-warm-800
+      focusRing: *color-warm-500
+      border: *color-warm-400
+    red:
+      contrast: *color-white
+      fg: *color-red-700
+      subtle: *color-red-100
+      muted: *color-red-200
+      emphasized: *color-red-300
+      solid: *color-red-600
+      focusRing: *color-red-600
+      border: *color-red-400
+    orange:
+      contrast: *color-white
+      fg: *color-orange-700
+      subtle: *color-orange-100
+      muted: *color-orange-200
+      emphasized: *color-orange-300
+      solid: *color-orange-600
+      focusRing: *color-orange-600
+      border: *color-orange-400
+    yellow:
+      contrast: *color-warm-950
+      fg: *color-yellow-700
+      subtle: *color-yellow-100
+      muted: *color-yellow-200
+      emphasized: *color-yellow-300
+      solid: *color-yellow-400
+      focusRing: *color-yellow-600
+      border: *color-yellow-400
+    olive:
+      contrast: *color-white
+      fg: *color-olive-700
+      subtle: *color-olive-100
+      muted: *color-olive-200
+      emphasized: *color-olive-300
+      solid: *color-olive-600
+      focusRing: *color-olive-600
+      border: *color-olive-400
+    green:
+      contrast: *color-white
+      fg: *color-green-700
+      subtle: *color-green-100
+      muted: *color-green-200
+      emphasized: *color-green-300
+      solid: *color-green-600
+      focusRing: *color-green-600
+      border: *color-green-400
+    emerald:
+      contrast: *color-white
+      fg: *color-emerald-700
+      subtle: *color-emerald-100
+      muted: *color-emerald-200
+      emphasized: *color-emerald-300
+      solid: *color-emerald-600
+      focusRing: *color-emerald-600
+      border: *color-emerald-400
+    teal:
+      contrast: *color-white
+      fg: *color-teal-700
+      subtle: *color-teal-100
+      muted: *color-teal-200
+      emphasized: *color-teal-300
+      solid: *color-teal-600
+      focusRing: *color-teal-600
+      border: *color-teal-400
+    cyan:
+      contrast: *color-white
+      fg: *color-cyan-700
+      subtle: *color-cyan-100
+      muted: *color-cyan-200
+      emphasized: *color-cyan-300
+      solid: *color-cyan-600
+      focusRing: *color-cyan-600
+      border: *color-cyan-400
+    sky:
+      contrast: *color-white
+      fg: *color-sky-700
+      subtle: *color-sky-100
+      muted: *color-sky-200
+      emphasized: *color-sky-300
+      solid: *color-sky-600
+      focusRing: *color-sky-600
+      border: *color-sky-400
+    blue:
+      contrast: *color-white
+      fg: *color-blue-700
+      subtle: *color-blue-100
+      muted: *color-blue-200
+      emphasized: *color-blue-300
+      solid: *color-blue-600
+      focusRing: *color-blue-600
+      border: *color-blue-400
+    indigo:
+      contrast: *color-white
+      fg: *color-indigo-700
+      subtle: *color-indigo-100
+      muted: *color-indigo-200
+      emphasized: *color-indigo-300
+      solid: *color-indigo-600
+      focusRing: *color-indigo-600
+      border: *color-indigo-400
+    violet:
+      contrast: *color-white
+      fg: *color-violet-700
+      subtle: *color-violet-100
+      muted: *color-violet-200
+      emphasized: *color-violet-300
+      solid: *color-violet-600
+      focusRing: *color-violet-600
+      border: *color-violet-400
+    purple:
+      contrast: *color-white
+      fg: *color-purple-700
+      subtle: *color-purple-100
+      muted: *color-purple-200
+      emphasized: *color-purple-300
+      solid: *color-purple-600
+      focusRing: *color-purple-600
+      border: *color-purple-400
+    pink:
+      contrast: *color-white
+      fg: *color-pink-700
+      subtle: *color-pink-100
+      muted: *color-pink-200
+      emphasized: *color-pink-300
+      solid: *color-pink-600
+      focusRing: *color-pink-600
+      border: *color-pink-400
+
+dark:
+  semantic:
+    bg:
+      primary: *color-warm-950
+      subtle: *color-warm-900
+      muted: *color-warm-800
+      emphasized: *color-warm-700
+      inverted: *color-warm-50
+      panel: *color-warm-900
+      error: *color-red-900
+      warning: *color-yellow-900
+      success: *color-green-900
+      info: *color-blue-900
+      hint: *color-violet-900
+    fg:
+      primary: *color-warm-50
+      muted: *color-warm-300
+      subtle: *color-warm-400
+      inverted: *color-warm-950
+      error: *color-red-300
+      warning: *color-yellow-300
+      success: *color-green-300
+      info: *color-blue-300
+      hint: *color-violet-300
+    border:
+      primary: *color-warm-700
+      muted: *color-warm-800
+      subtle: *color-warm-900
+      emphasized: *color-warm-600
+      inverted: *color-warm-200
+      error: *color-red-500
+      warning: *color-yellow-500
+      success: *color-green-500
+      info: *color-blue-500
+      hint: *color-violet-500
+    gray:
+      contrast: *color-warm-950
+      fg: *color-warm-300
+      subtle: *color-warm-900
+      muted: *color-warm-800
+      emphasized: *color-warm-700
+      solid: *color-warm-200
+      focusRing: *color-warm-500
+      border: *color-warm-600
+    red:
+      contrast: *color-white
+      fg: *color-red-300
+      subtle: *color-red-900
+      muted: *color-red-800
+      emphasized: *color-red-700
+      solid: *color-red-600
+      focusRing: *color-red-500
+      border: *color-red-600
+    orange:
+      contrast: *color-white
+      fg: *color-orange-300
+      subtle: *color-orange-900
+      muted: *color-orange-800
+      emphasized: *color-orange-700
+      solid: *color-orange-600
+      focusRing: *color-orange-500
+      border: *color-orange-600
+    yellow:
+      contrast: *color-warm-950
+      fg: *color-yellow-300
+      subtle: *color-yellow-900
+      muted: *color-yellow-800
+      emphasized: *color-yellow-700
+      solid: *color-yellow-400
+      focusRing: *color-yellow-500
+      border: *color-yellow-600
+    olive:
+      contrast: *color-white
+      fg: *color-olive-300
+      subtle: *color-olive-900
+      muted: *color-olive-800
+      emphasized: *color-olive-700
+      solid: *color-olive-600
+      focusRing: *color-olive-500
+      border: *color-olive-600
+    green:
+      contrast: *color-white
+      fg: *color-green-300
+      subtle: *color-green-900
+      muted: *color-green-800
+      emphasized: *color-green-700
+      solid: *color-green-600
+      focusRing: *color-green-500
+      border: *color-green-600
+    emerald:
+      contrast: *color-white
+      fg: *color-emerald-300
+      subtle: *color-emerald-900
+      muted: *color-emerald-800
+      emphasized: *color-emerald-700
+      solid: *color-emerald-600
+      focusRing: *color-emerald-500
+      border: *color-emerald-600
+    teal:
+      contrast: *color-white
+      fg: *color-teal-300
+      subtle: *color-teal-900
+      muted: *color-teal-800
+      emphasized: *color-teal-700
+      solid: *color-teal-600
+      focusRing: *color-teal-500
+      border: *color-teal-600
+    cyan:
+      contrast: *color-white
+      fg: *color-cyan-300
+      subtle: *color-cyan-900
+      muted: *color-cyan-800
+      emphasized: *color-cyan-700
+      solid: *color-cyan-600
+      focusRing: *color-cyan-500
+      border: *color-cyan-600
+    sky:
+      contrast: *color-white
+      fg: *color-sky-300
+      subtle: *color-sky-900
+      muted: *color-sky-800
+      emphasized: *color-sky-700
+      solid: *color-sky-600
+      focusRing: *color-sky-500
+      border: *color-sky-600
+    blue:
+      contrast: *color-white
+      fg: *color-blue-300
+      subtle: *color-blue-900
+      muted: *color-blue-800
+      emphasized: *color-blue-700
+      solid: *color-blue-600
+      focusRing: *color-blue-500
+      border: *color-blue-600
+    indigo:
+      contrast: *color-white
+      fg: *color-indigo-300
+      subtle: *color-indigo-900
+      muted: *color-indigo-800
+      emphasized: *color-indigo-700
+      solid: *color-indigo-600
+      focusRing: *color-indigo-500
+      border: *color-indigo-600
+    violet:
+      contrast: *color-white
+      fg: *color-violet-300
+      subtle: *color-violet-900
+      muted: *color-violet-800
+      emphasized: *color-violet-700
+      solid: *color-violet-600
+      focusRing: *color-violet-500
+      border: *color-violet-600
+    purple:
+      contrast: *color-white
+      fg: *color-purple-300
+      subtle: *color-purple-900
+      muted: *color-purple-800
+      emphasized: *color-purple-700
+      solid: *color-purple-600
+      focusRing: *color-purple-500
+      border: *color-purple-600
+    pink:
+      contrast: *color-white
+      fg: *color-pink-300
+      subtle: *color-pink-900
+      muted: *color-pink-800
+      emphasized: *color-pink-700
+      solid: *color-pink-600
+      focusRing: *color-pink-500
+      border: *color-pink-600
+
+# Semantic color that is also the accent, unless convert.sh gets another one.
+accent: teal
+
+# Text colors for code, in both modes, as references to the semantic colors
+# above: each mode takes its own color.
+syntax:
+  comment: semantic.fg.subtle
+  keyword: semantic.violet.fg
+  operator: semantic.fg.muted
+  punctuation: semantic.fg.muted
+  variable: semantic.fg.primary
+  property: semantic.fg.primary
+  parameter: semantic.orange.fg
+  function: semantic.blue.fg
+  type: semantic.cyan.fg
+  string: semantic.green.fg
+  escape: semantic.orange.fg
+  regexp: semantic.orange.fg
+  number: semantic.pink.fg
+  constant: semantic.pink.fg
+  tag: semantic.blue.fg
+  attribute: semantic.orange.fg
+  inserted: semantic.green.fg
+  deleted: semantic.red.fg
+  invalid: semantic.red.fg

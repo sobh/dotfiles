@@ -145,8 +145,8 @@ colors:
     8: &color-orange-8 "#e8590c"
     9: &color-orange-9 "#d9480f"
 
-semantic:
-  light:
+light:
+  semantic:
     bg:
       primary: *color-white
       subtle: *color-gray-0
@@ -161,13 +161,13 @@ semantic:
       hint: *color-violet-0
     fg:
       primary: *color-black
-      muted: *color-gray-6
-      subtle: *color-gray-4
+      muted: *color-gray-7
+      subtle: *color-gray-6
       inverted: *color-white
-      error: *color-red-6
-      warning: *color-orange-6
-      success: *color-green-6
-      info: *color-blue-6
+      error: *color-red-9
+      warning: *color-orange-9
+      success: *color-green-9
+      info: *color-blue-8
       hint: *color-violet-6
     border:
       primary: *color-gray-2
@@ -191,7 +191,7 @@ semantic:
       border: *color-gray-5
     red:
       contrast: *color-white
-      fg: *color-red-7
+      fg: *color-red-9
       subtle: *color-red-1
       muted: *color-red-2
       emphasized: *color-red-3
@@ -200,7 +200,7 @@ semantic:
       border: *color-red-5
     orange:
       contrast: *color-white
-      fg: *color-orange-7
+      fg: *color-orange-9
       subtle: *color-orange-1
       muted: *color-orange-2
       emphasized: *color-orange-3
@@ -209,7 +209,7 @@ semantic:
       border: *color-orange-5
     green:
       contrast: *color-white
-      fg: *color-green-7
+      fg: *color-green-9
       subtle: *color-green-1
       muted: *color-green-2
       emphasized: *color-green-3
@@ -218,7 +218,7 @@ semantic:
       border: *color-green-5
     blue:
       contrast: *color-white
-      fg: *color-blue-7
+      fg: *color-blue-8
       subtle: *color-blue-1
       muted: *color-blue-2
       emphasized: *color-blue-3
@@ -227,7 +227,7 @@ semantic:
       border: *color-blue-5
     yellow:
       contrast: *color-black
-      fg: *color-yellow-7
+      fg: *color-yellow-9
       subtle: *color-yellow-1
       muted: *color-yellow-2
       emphasized: *color-yellow-3
@@ -236,7 +236,7 @@ semantic:
       border: *color-yellow-5
     teal:
       contrast: *color-white
-      fg: *color-teal-7
+      fg: *color-teal-9
       subtle: *color-teal-1
       muted: *color-teal-2
       emphasized: *color-teal-3
@@ -254,7 +254,7 @@ semantic:
       border: *color-violet-5
     pink:
       contrast: *color-white
-      fg: *color-pink-7
+      fg: *color-pink-8
       subtle: *color-pink-1
       muted: *color-pink-2
       emphasized: *color-pink-3
@@ -263,21 +263,23 @@ semantic:
       border: *color-pink-5
     cyan:
       contrast: *color-white
-      fg: *color-cyan-7
+      fg: *color-cyan-9
       subtle: *color-cyan-1
       muted: *color-cyan-2
       emphasized: *color-cyan-3
       solid: *color-cyan-6
       focusRing: *color-cyan-5
       border: *color-cyan-5
-  dark:
+
+dark:
+  semantic:
     bg:
-      primary: *color-black
-      subtle: *color-gray-9
-      muted: *color-gray-8
+      primary: *color-gray-9
+      subtle: *color-gray-8
+      muted: *color-gray-7
       emphasized: *color-gray-7
       inverted: *color-white
-      panel: *color-gray-9
+      panel: *color-gray-8
       error: *color-red-9
       warning: *color-orange-9
       success: *color-green-9
@@ -394,3 +396,29 @@ semantic:
       solid: *color-cyan-6
       focusRing: *color-cyan-5
       border: *color-cyan-4
+
+# Semantic color that is also the accent, unless convert.sh gets another one.
+accent: teal
+
+# Text colors for code, in both modes, as references to the semantic colors
+# above: each mode takes its own color.
+syntax:
+  comment: semantic.fg.muted
+  keyword: semantic.violet.fg
+  operator: semantic.fg.muted
+  punctuation: semantic.fg.muted
+  variable: semantic.fg.primary
+  property: semantic.fg.primary
+  parameter: semantic.orange.fg
+  function: semantic.blue.fg
+  type: semantic.cyan.fg
+  string: semantic.green.fg
+  escape: semantic.orange.fg
+  regexp: semantic.orange.fg
+  number: semantic.pink.fg
+  constant: semantic.pink.fg
+  tag: semantic.blue.fg
+  attribute: semantic.orange.fg
+  inserted: semantic.green.fg
+  deleted: semantic.red.fg
+  invalid: semantic.red.fg

@@ -810,8 +810,8 @@ colors:
       11: &color-dark-yellow-11 "#f5e147"
       12: &color-dark-yellow-12 "#f6eeb4"
 
-semantic:
-  light:
+light:
+  semantic:
     bg:
       primary: *color-white
       subtle: *color-light-gray-2
@@ -935,9 +935,11 @@ semantic:
       solid: *color-light-cyan-9
       focusRing: *color-light-cyan-7
       border: *color-light-cyan-6
-  dark:
+
+dark:
+  semantic:
     bg:
-      primary: *color-black
+      primary: *color-dark-gray-1
       subtle: *color-dark-gray-2
       muted: *color-dark-gray-3
       emphasized: *color-dark-gray-4
@@ -1059,3 +1061,29 @@ semantic:
       solid: *color-dark-cyan-9
       focusRing: *color-dark-cyan-7
       border: *color-dark-cyan-6
+
+# Semantic color that is also the accent, unless convert.sh gets another one.
+accent: teal
+
+# Text colors for code, in both modes, as references to the semantic colors
+# above: each mode takes its own color.
+syntax:
+  comment: semantic.fg.muted
+  keyword: semantic.purple.fg
+  operator: semantic.fg.muted
+  punctuation: semantic.fg.muted
+  variable: semantic.fg.primary
+  property: semantic.fg.primary
+  parameter: semantic.orange.fg
+  function: semantic.blue.fg
+  type: semantic.cyan.fg
+  string: semantic.green.fg
+  escape: semantic.orange.fg
+  regexp: semantic.orange.fg
+  number: semantic.pink.fg
+  constant: semantic.pink.fg
+  tag: semantic.blue.fg
+  attribute: semantic.orange.fg
+  inserted: semantic.green.fg
+  deleted: semantic.red.fg
+  invalid: semantic.red.fg
