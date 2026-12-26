@@ -2,15 +2,16 @@
 # {{SCRIPT}}
 #
 # Description:
-#   Write palettes as files for other programs. Each file goes beside the YAML
-#   file of its palette: iris/iris.css, iris/iris.lua, and so on. Without
-#   arguments, write every palette in every format. Run this again after a
-#   change in the YAML; it replaces the files.
+#   Write palettes as files for other programs, in one directory per palette:
+#   iris/iris.css, iris/iris.lua, and so on. They go beside the YAML files, or
+#   in the directory of your choice. Without arguments, write every palette in
+#   every format. Run this again after a change in the YAML; it replaces the
+#   files. It works from any directory, and through a symbolic link.
 #
 #   See convert.sh -h for what each format holds.
 #
 # Usage:
-#   {{SCRIPT}} [-h] [-a accent] [-f formats] [--] [palette...]
+#   {{SCRIPT}} [-h] [-a accent] [-f formats] [-o directory] [--] [palette...]
 #
 # Arguments:
 #   palette     Name of a palette directory, such as iris (default: all)
@@ -20,11 +21,14 @@
 #               "accent" of each palette)
 #   -f formats  Formats, separated by commas: css, flat.yaml, go, h, js, json,
 #               lua, py, rs, toml, ts (default: all)
+#   -o directory
+#               Where to write, created if needed (default: beside the YAML
+#               files)
 #   -h          Show this help message
 #
 # Requirements:
-#   POSIX sh, sed, tr, basename, dirname, mv, rm, and convert.sh with its
-#   own requirements
+#   POSIX sh, sed, tr, basename, dirname, readlink, mkdir, mv, rm, and
+#   convert.sh with its own requirements
 #
 # Exit codes:
 #   0  Success or help displayed
@@ -51,9 +55,10 @@ usage_error() {
 # Write the palette in every chosen format, each file in one step.
 export_palette() {
 	source_file=$1/$1.yaml
+	mkdir -p -- "$output/$1" || return 1
 	for format in $formats; do
 		./convert.sh ${accent:+-a "$accent"} -f "$format" -o "$temp_file" -- "$source_file" &&
-			mv -f "$temp_file" "$1/$1.$format" || return 1
+			mv -f "$temp_file" "$output/$1/$1.$format" || return 1
 	done
 	printf '%s: %s\n' "$1" "$formats"
 }
@@ -62,8 +67,9 @@ export_palette() {
 
 accent=
 formats=$all_formats
+output=
 
-while getopts ':ha:f:' opt; do
+while getopts ':ha:f:o:' opt; do
 	case $opt in
 	h)
 		usage
@@ -75,6 +81,10 @@ while getopts ':ha:f:' opt; do
 		;;
 	f)
 		formats=$(printf '%s\n' "$OPTARG" | tr ',' ' ')
+		;;
+	o)
+		[ -n "$OPTARG" ] || usage_error 'Option -o needs a directory'
+		output=$OPTARG
 		;;
 	:)
 		usage_error "Option -$OPTARG needs a value"
@@ -98,7 +108,15 @@ for format in $formats; do
 done
 set +f
 
-cd "$(dirname "$0")" || exit 2
+# A relative output directory starts where the script was called.
+case $output in
+'') output=. ;;
+/*) ;;
+*) output=$PWD/$output ;;
+esac
+
+# The palettes are beside the script itself, not beside a link to it.
+script=$(readlink -f -- "$0") && cd -- "$(dirname -- "$script")" || exit 2
 
 if [ "$#" -eq 0 ]; then
 	for source_file in */*.yaml; do
@@ -116,7 +134,8 @@ done
 
 # ---- Export ------------------------------------------------------------------
 
-temp_file=.export.$$.tmp
+mkdir -p -- "$output" || exit 2
+temp_file=$output/.export.$$.tmp
 trap 'rm -f "$temp_file"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM

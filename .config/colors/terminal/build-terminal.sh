@@ -16,8 +16,8 @@
 #   -h         Show this help message
 #
 # Requirements:
-#   POSIX sh, sed, basename, dirname, cksum, date, jq, and yq 4 by
-#   mikefarah (Arch: go-yq; Void: yq-go; OpenBSD: yq)
+#   POSIX sh, sed, basename, dirname, readlink, cksum, date, jq, and yq 4
+#   by mikefarah (Arch: go-yq; Void: yq-go; OpenBSD: yq)
 #
 # Exit codes:
 #   0  Success or help displayed
@@ -132,7 +132,8 @@ if [ "$#" -gt 0 ]; then
 	exit 1
 fi
 
-cd "$(dirname "$0")" || exit 2
+# The colors are beside the script itself, not beside a link to it.
+script=$(readlink -f -- "$0") && cd -- "$(dirname -- "$script")" || exit 2
 temp_file=.terminal.data.$$.tmp
 trap 'rm -f "$temp_file"' EXIT
 trap 'exit 130' INT

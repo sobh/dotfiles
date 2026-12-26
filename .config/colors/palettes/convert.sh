@@ -36,10 +36,11 @@
 #         the root element has data-theme="light" or data-theme="dark".
 #
 # Usage:
-#   {{SCRIPT}} [-h] [-a accent] [-f format] [-o output] [--] palette.yaml
+#   {{SCRIPT}} [-h] [-a accent] [-f format] [-o output] [--] palette
 #
 # Arguments:
-#   palette.yaml  Palette to convert
+#   palette       YAML file to convert, or the name of a palette beside this
+#                 script, such as iris. A name works from any directory.
 #
 # Options:
 #   -a accent     Semantic color to use as the accent (default: the "accent" of
@@ -50,8 +51,8 @@
 #   -h            Show this help message
 #
 # Requirements:
-#   POSIX sh, sed, tr, basename, grep, jq, and yq 4 by mikefarah
-#   (Arch: go-yq; Void: yq-go; OpenBSD: yq)
+#   POSIX sh, sed, tr, basename, dirname, readlink, grep, jq, and yq 4 by
+#   mikefarah (Arch: go-yq; Void: yq-go; OpenBSD: yq)
 #
 # Exit codes:
 #   0  Success or help displayed
@@ -112,7 +113,7 @@ while getopts ':ha:f:o:' opt; do
 done
 shift "$((OPTIND - 1))"
 
-[ "$#" -eq 1 ] || usage_error 'Expected exactly one palette file'
+[ "$#" -eq 1 ] || usage_error 'Expected exactly one palette'
 palette=$1
 
 case $format in
@@ -126,6 +127,18 @@ command -v jq >/dev/null 2>&1 || fail 2 'jq is not installed'
 command -v yq >/dev/null 2>&1 || fail 2 'yq is not installed'
 # Another tool named yq, a jq wrapper, takes different arguments.
 yq --version 2>&1 | grep -q mikefarah || fail 2 'yq 4 by mikefarah is needed'
+
+# A name stands for a palette beside the script itself, not beside a link to it.
+if [ ! -f "$palette" ]; then
+	case $palette in
+	'' | '.' | '..' | */*) ;;
+	*)
+		script=$(readlink -f -- "$0") || fail 3 "Cannot find the directory of $0"
+		named_palette=$(dirname -- "$script")/$palette/$palette.yaml
+		[ ! -f "$named_palette" ] || palette=$named_palette
+		;;
+	esac
+fi
 
 if [ ! -f "$palette" ] || [ ! -r "$palette" ]; then
 	fail 3 "Cannot read palette: $palette"

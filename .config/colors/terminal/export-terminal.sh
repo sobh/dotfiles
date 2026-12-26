@@ -29,8 +29,8 @@
 #   -h              Show this help message
 #
 # Requirements:
-#   POSIX sh, sed, basename, dirname, grep, mkdir, mv, jq, and yq 4 by
-#   mikefarah (Arch: go-yq; Void: yq-go; OpenBSD: yq)
+#   POSIX sh, sed, basename, dirname, readlink, grep, mkdir, mv, jq, and yq 4
+#   by mikefarah (Arch: go-yq; Void: yq-go; OpenBSD: yq)
 #
 # Exit codes:
 #   0  Success or help displayed
@@ -92,7 +92,9 @@ shift "$((OPTIND - 1))"
 
 [ "$#" -gt 0 ] || set -- pupil
 
-script_dir=$(dirname "$0")
+# The colors are beside the script itself, not beside a link to it.
+script=$(readlink -f -- "$0") || exit 3
+script_dir=$(dirname -- "$script")
 for scheme in "$@"; do
 	# The name becomes part of file names, so allow only simple ones.
 	case $scheme in

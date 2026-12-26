@@ -17,7 +17,7 @@
 #   -h         Show this help message
 #
 # Requirements:
-#   POSIX sh, sed, basename, dirname, cksum, date, mv, rm, jq, and
+#   POSIX sh, sed, basename, dirname, readlink, cksum, date, mv, rm, jq, and
 #   convert.sh with its own requirements
 #
 # Exit codes:
@@ -127,7 +127,8 @@ if [ "$#" -gt 0 ]; then
 	exit 1
 fi
 
-cd "$(dirname "$0")" || exit 2
+# The colors are beside the script itself, not beside a link to it.
+script=$(readlink -f -- "$0") && cd -- "$(dirname -- "$script")" || exit 2
 temp_file=.palettes.data.$$.tmp
 trap 'rm -f "$temp_file"' EXIT
 trap 'exit 130' INT

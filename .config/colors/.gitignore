@@ -12,9 +12,6 @@
 /palettes/*/*.toml
 /palettes/*/*.ts
 
-# Kept by hand, not generated.
-!/palettes/opencolor/opencolor.arrays.json
-
 # Data for the pages, from build-page.sh and build-terminal.sh.
 /palettes/palettes.data.js
 /terminal/terminal.data.js

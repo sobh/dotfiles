@@ -1,9 +1,12 @@
 # 🎨 Open Source Color Palettes
 
-A curated collection of production-grade color palettes extracted and
-standardized from leading open-source design systems and UI frameworks. Each
-palette is structured in standard hexadecimal formats (YAML and JSON), featuring
-unified semantic token mappings for light and dark themes via YAML anchors.
+A curated collection of color palettes: some from leading open-source design
+systems and UI frameworks, and some of our own. Each palette is one YAML file
+with hexadecimal colors, and the same semantic tokens for light and dark themes.
+
+The YAML files are the only source. Scripts generate every other format from
+them, such as CSS, JSON, and Lua: see
+[Files for Other Programs](#-files-for-other-programs).
 
 ## 🚀 Overview
 
@@ -21,12 +24,17 @@ definitions from:
 - **[Tailwind CSS](https://tailwindcss.com/)** – Extensive 11-step scales
   covering multiple gray families and rich accent hues.
 
+It also has colors of our own: the palettes **Iris**, **Retina**, and **Cairo
+Noon**, and **Pupil**, a color scheme for terminals. The reasons behind them are
+in [Palette Decisions](#-palette-decisions) and
+[Terminal color schemes](#terminal-color-schemes).
+
 ## 📁 Directory Structure
 
 ```plaintext
 ~/.config/colors/
 ├── .gitignore                          # Ignores the generated files
-├── AGENTS.md                           # Design decisions and their reasons
+├── AGENTS.md                           # Rules for AI agents
 ├── palettes/                           # Palettes for interfaces
 │   ├── caironoon/
 │   │   └── caironoon.yaml              # Cairo Noon (draft)
@@ -35,7 +43,6 @@ definitions from:
 │   ├── iris/
 │   │   └── iris.yaml                   # Iris, spaced evenly for the eye (draft)
 │   ├── opencolor/
-│   │   ├── opencolor.arrays.json       # Array-based 10-step color scales
 │   │   └── opencolor.yaml              # Keyed swatches and semantic token mappings
 │   ├── radix/
 │   │   └── radix.yaml                  # 12-step functional light/dark scales & semantic tokens
@@ -82,7 +89,7 @@ flowchart TD
         Themes --> Accents
     end
 
-    subgraph Syntax ["Syntax Layer (*alias)"]
+    subgraph Syntax ["Syntax Layer (semantic path)"]
         Code["Text colors for code (in light and dark)"]
     end
 
@@ -92,7 +99,7 @@ flowchart TD
     end
 
     Steps -->|Referenced by Anchor| Themes
-    Steps -->|Referenced by Anchor| Code
+    Themes -->|Referenced by Path| Code
     Semantic --> Consumption
     Syntax --> Consumption
 ```
@@ -188,13 +195,10 @@ have text colors below 4.5:1: Radix (4.3:1) and Open Color (4.1:1).
 - **Original Project**: [Website](https://yeun.github.io/open-color/) ·
   [GitHub](https://github.com/yeun/open-color) ·
   [Color Specification](https://yeun.github.io/open-color/)
-- **Path**: `palettes/opencolor/opencolor.yaml` &
-  `opencolor.arrays.json`
+- **Path**: `palettes/opencolor/opencolor.yaml`
 - **Scale**: `0` through `9` (10 steps)
 - **Hues**: `gray`, `red`, `pink`, `grape`, `violet`, `indigo`, `blue`, `cyan`,
   `teal`, `green`, `lime`, `yellow`, `orange`.
-- **JSON Structure**: Array-indexed hex values for direct index lookup
-  (`opencolor.arrays.json`).
 
 ### 📐 Radix Colors
 
@@ -230,12 +234,12 @@ have text colors below 4.5:1: Radix (4.3:1) and Open Color (4.1:1).
 
 ## 📊 Comparison Matrix
 
-| Palette          | Steps         | Light / Dark Scale Definition        | Semantic Tokens   | Formats    | Primary Strength                    |
-| ---------------- | ------------- | ------------------------------------ | ----------------- | ---------- | ----------------------------------- |
-| **Chakra UI**    | 11 (`50-950`) | Single scale + dark semantic aliases | ✅ (Light & Dark) | YAML, JSON | Modern component token ergonomics   |
-| **Open Color**   | 10 (`0-9`)    | Single scale + semantic aliases      | ✅ (Light & Dark) | YAML, JSON | Compact, simple 10-step indexing    |
-| **Radix Colors** | 12 (`1-12`)   | Independent light and dark scales    | ✅ (Light & Dark) | YAML, JSON | Contrast-tested functional UI roles |
-| **Tailwind CSS** | 11 (`50-950`) | Single scale + semantic aliases      | ✅ (Light & Dark) | YAML, JSON | Broadest variety of hues and grays  |
+| Palette          | Steps         | Light / Dark Scale Definition        | Semantic Tokens   | Primary Strength                    |
+| ---------------- | ------------- | ------------------------------------ | ----------------- | ----------------------------------- |
+| **Chakra UI**    | 11 (`50-950`) | Single scale + dark semantic aliases | ✅ (Light & Dark) | Modern component token ergonomics   |
+| **Open Color**   | 10 (`0-9`)    | Single scale + semantic aliases      | ✅ (Light & Dark) | Compact, simple 10-step indexing    |
+| **Radix Colors** | 12 (`1-12`)   | Independent light and dark scales    | ✅ (Light & Dark) | Contrast-tested functional UI roles |
+| **Tailwind CSS** | 11 (`50-950`) | Single scale + semantic aliases      | ✅ (Light & Dark) | Broadest variety of hues and grays  |
 
 ## 🛠️ Usage & Integration
 
@@ -299,14 +303,13 @@ console.log("Dark Solid Blue:", tokens.dark.semantic.blue.solid);
 > tokens resolve directly to their hexadecimal strings.
 
 > [!NOTE]
-> The JSON files hold the same colors without anchors, for environments that
-> prefer standard JSON. `opencolor.arrays.json` is older and different: it has
-> only the base colors, as arrays.
+> If your program cannot read YAML anchors, use a generated file instead, such
+> as the JSON from `export.sh`.
 
 ## 📤 Files for Other Programs
 
-`export.sh` writes each palette in other formats, beside its YAML file.
-Run it again after a change in the YAML:
+`export.sh` writes each palette in other formats, beside its YAML file or in a
+directory of your choice. Run it again after a change in the YAML:
 
 ```bash
 # Every palette, in every format
@@ -314,6 +317,9 @@ Run it again after a change in the YAML:
 
 # Some formats of some palettes
 ~/.config/colors/palettes/export.sh -f css,lua iris retina
+
+# In another directory: ./theme/iris/iris.css
+~/.config/colors/palettes/export.sh -f css -o theme iris
 ```
 
 | Format      | File             | Example                            |
@@ -339,6 +345,236 @@ Every file has the accent of its palette. To use another semantic color, add
 ```bash
 ~/.config/colors/palettes/export.sh -a blue iris
 ```
+
+`convert.sh` prints one palette in one format, or writes it to a file of your
+choice. It takes a name or any YAML file:
+
+```bash
+~/.config/colors/palettes/convert.sh -f css -o theme.css iris
+```
+
+All scripts work from any directory, and through symbolic links.
+
+## 🧭 Palette Decisions
+
+### Reference palettes keep their original colors
+
+Chakra, Open Color, Radix, and Tailwind are there to compare with, so their
+`colors` must stay exactly like the originals. Only `semantic` and `syntax` are
+ours. In Open Color, the light text colors use darker steps than before, because
+code was too pale.
+
+### Iris has eight hues at equal distances
+
+It is made for the human eye. The hues are as far apart as possible, start from
+red, and are named after what they look like. More hues were tried, up to 16,
+but neighbors became too similar.
+
+At the same step, every family has the same luminance, so a step gives the same
+contrast in every color. Yellow looks olive at that luminance, so Iris has no
+yellow.
+
+### Retina has fourteen hues that look like their names
+
+Equal distances pull hues away from their names, so Retina does not have them.
+Its yellow is lighter than the other hues, with dark text on its solid color,
+because a darker yellow is not yellow. Red and the grays are the same as in
+Iris.
+
+### Code colors are references
+
+`syntax` is written once, and each color points to a semantic color, such as
+`semantic.blue.fg`. The same path gives the right color in light and dark mode,
+and a change in `semantic` reaches the code too.
+
+`comment` uses `fg.subtle`, or `fg.muted` in the palettes where the subtle gray
+is hard to read.
+
+### Every palette has an accent
+
+`accent` names one of the semantic colors. The defaults are in the table under
+[File Layout](#file-layout).
+
+White text on a solid teal has less than 4.5:1 in the four reference palettes,
+and only 2.6:1 in Open Color. The owner knows this and chose to keep it.
+
+### Changing a palette
+
+1. Edit the YAML file of the palette. Keep the same keys in all palettes: the
+   page and the scripts expect them.
+2. Look at the result in `palettes.html`. This command updates the page after
+   every change:
+
+   ```bash
+   ./palettes/build-page.sh -w
+   ```
+
+3. Write the files for other programs again:
+
+   ```bash
+   ./palettes/export.sh
+   ```
+
+4. Update this file and the comment at the top of the YAML file, if a decision
+   changed. A new palette also goes in the list in `build-page.sh`.
+
+## Terminal Color Schemes
+
+**Pupil** is the only scheme. It has six colors (red, green, yellow, blue,
+magenta, and cyan), black, and white, each regular and bright. It comes in light
+and dark mode, with five gray temperatures: cold, cool, neutral, warm, and hot.
+
+### Goals
+
+1. Colors are easy to tell apart, as the human eye sees them.
+2. Text is comfortable to read for a long time.
+3. The result looks good. The owner judges this by eye in a real terminal, and
+   that judgment wins over a better number.
+
+### Decisions
+
+#### Distances are measured in OKLab
+
+OKLab is built so that equal distances look about equally different. Distances
+in RGB or HSL do not match what the eye sees. Contrast is measured separately,
+with the WCAG formula, because it answers another question: whether text is
+readable on its background.
+
+#### The six colors are as far apart as possible
+
+A terminal has only six colors, so each one must be easy to recognize. Their
+luminance differs on purpose. Making it equal would remove one of the ways to
+tell them apart.
+
+#### Saturation is limited in dark mode
+
+Dark colors stay at or below an OKLCH chroma of 0.15. Stronger colors would be
+further apart, but they are tiring to read on a dark background. Light mode does
+not have this limit, and reaches 0.20.
+
+#### Bright means more contrast
+
+Bright colors are lighter in dark mode and darker in light mode. Many terminals
+draw bold text in bright colors, so bold text must never become harder to read.
+In dark mode, the gap between regular and bright was widened because the two
+looked too similar.
+
+#### Light red and green are lighter than the maximum distance needs
+
+The largest possible distance made light red and green almost black. They were
+made lighter so that they still look red and green.
+
+#### Light yellow has less contrast than the rest
+
+Its contrast is 4.3:1, below the 4.5:1 of the other colors. A darker yellow
+turns brown or olive, and the owner does not want olive.
+
+#### Black is near the background, and white is near the text
+
+In light mode, black is therefore light and white is dark. Programs that use
+black for a bar and white for its text then stay readable in both modes.
+
+#### The dark background is darker than the darkest Iris gray
+
+The grays come from [Iris](palettes/iris/iris.yaml), so that terminals match
+interfaces. Two dark mode grays were added for Pupil only:
+
+- **975**, the background. Iris 950 looked too light in the terminal. A darker
+  background also gives every color more contrast.
+- **925**, black. It was chosen by eye, after trying lighter and darker steps
+  between 800 and 900.
+
+Black is a compromise between two needs. A darker black makes black text on a
+colored background easier to read, but brings black closer to the background:
+
+| Neutral black | Against the background | Black text on colors |
+| ------------- | ---------------------- | -------------------- |
+| 900 `#313131` | 1.31:1                 | at least 4.6:1       |
+| 925 `#292929` | 1.17:1                 | at least 5.1:1       |
+
+> [!WARNING]
+> Do not make black darker than 925. It would almost disappear, and bars and
+> menus that use it as a background would lose their edges.
+
+Regular black is not meant for text on the normal background. Bright black is
+the gray for comments and hints.
+
+#### The selection stays at gray 900 in dark mode
+
+It is lighter than black, so selected text is still easy to see. Colored text on
+it keeps a contrast of at least 4.5:1.
+
+#### Temperatures change only the grays
+
+The six colors are the same in all five temperatures. A red must mean the same
+thing when only the temperature changes. Each gray step has about the same
+contrast in every temperature.
+
+### Current values
+
+Measured on 2026-12-26 from `pupil.yaml`. Contrast is the lowest value in the
+five temperatures. Distance is between neighbors on the color wheel.
+
+| Measure                         | Dark        | Light                     |
+| ------------------------------- | ----------- | ------------------------- |
+| Distance, regular colors        | 0.173–0.175 | 0.195–0.207               |
+| Distance, bright colors         | 0.138–0.151 | 0.157–0.213               |
+| Distance, regular to bright     | 0.124–0.152 | 0.091–0.118               |
+| Contrast, normal text           | 12.7:1      | 12.1:1                    |
+| Contrast, regular colors        | 6.0:1       | 4.6:1, except yellow, 4.3 |
+| Contrast, bright colors         | 9.7:1       | 7.0:1                     |
+| Contrast, comments              | 4.9:1       | 4.9:1                     |
+| Contrast, comments on selection | 3.7:1       | 3.9:1                     |
+| Contrast, colors on selection   | 4.5:1       | 3.4:1                     |
+| Contrast, black text on colors  | 5.1:1       | 3.4:1                     |
+
+Known weak points are comments on the selection in both modes, and colors on the
+selection in light mode.
+
+### Tried and rejected
+
+- **Twelve hues of equal clarity.** In this scheme, called Retina, each bright
+  color was the next hue: bright red was orange, for example. Colors looked
+  mixed up, and bold text changed hue in terminals that draw bold as bright. It
+  was removed. The Retina palette for interfaces is something else.
+- **Colors chosen for color blindness.** This made dark cyan too dark. The owner
+  does not need it, so cyan is light again.
+- **Olive yellows** in light mode, and a **cyan close to black**.
+
+### Exported themes
+
+`export-terminal.sh` writes to `~/.config` for foot, Alacritty, Ghostty, st, and
+xterm.
+
+- Themes are named `pupil-<temperature>_<light or dark>`, for example
+  `pupil-cool_dark`. The mode comes last, so that the `mode` script can switch
+  an Alacritty theme by replacing that word. A foot file holds both modes, so
+  its name has no mode.
+- The script replaces only files that it wrote before, which it recognizes from
+  their first line.
+- It never activates a theme. The owner chooses the theme in each terminal's
+  settings, so do not change those settings without being asked.
+
+> [!TIP]
+> If the colors look wrong in Alacritty, first check the theme name in
+> `alacritty.toml`. When the file does not exist, Alacritty uses its own colors
+> and does not make the problem obvious.
+
+### Changing a color
+
+1. Edit `terminal/pupil/pupil.yaml`. Change a color in `colors`, or point a role
+   in `semantic` to another step. Apply a gray change to all five temperatures.
+2. Check the contrast and distance against the table above.
+3. Rebuild the page data and the themes:
+
+   ```bash
+   ./terminal/build-terminal.sh
+   ./terminal/export-terminal.sh
+   ```
+
+4. Look at the result in `terminal.html`, and in a terminal that uses Pupil.
+5. Update this file, and the comment at the top of `pupil.yaml`, if a decision
+   or a number changed.
 
 ## 🔗 References & Original Projects
 
