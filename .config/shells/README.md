@@ -6,55 +6,40 @@ once. Inspired by the _Shell Startup Scripts_ of [flowblok][flowblok].
 ## 🚀 Install
 
 ```sh
+git clone https://github.com/sobh/shells.git
+cd shells
 ./bootstrap.sh -n # Show what it would do
 ./bootstrap.sh    # Link everything; stops if a file is in the way
-./bootstrap.sh -b # Back up what is in the way, then link
 ```
 
-It links this directory to `~/.config/shells`, and the startup files, such as
-`~/.zshrc`, into it. Backups go to `~/.local/state/shells/backup/`.
+It links the clone to `~/.config/shells`, and the startup files, such as
+`~/.zshrc`, into it. With `-b`, it backs up the files in the way first.
 
-## 🗂️ Layout
+> [!WARNING]
+> At a prompt, `rm` becomes `trash`, and `cp`, `cat`, and others change too. See
+> [the list](docs/commands.md#changed-commands).
 
-| Directory | Holds |
-| --- | --- |
-| [`shell/`](shell/) | What every shell shares: environment, aliases, and modules |
-| [`sh/`](sh/) | `sh`, and `~/.profile` |
-| [`bash/`](bash/) | `bash`: prompt, modules, `~/.bashrc`, and `~/.bash_profile` |
-| [`zsh/`](zsh/) | `zsh`: prompts, completions, and modules |
-| `fish/`, `nushell/` | Only on machines that use them; see below |
+## 📚 Documentation
 
-`sh`, `bash`, and `zsh` have the same four files, and each loads the one in
-`shell/` first.
+- [Installation](docs/install.md): requirements, updates, and settings for one
+  machine
+- [Startup files](docs/startup.md): what each shell loads, and when
+- [Environment](docs/environment.md): variables and `$PATH`
+- [Aliases and functions](docs/commands.md)
+- [Interactive shells](docs/interactive.md): prompts, history, and completion
+- [Library for scripts](docs/library.md): messages, colors, and settings files
+- [Development](docs/development.md): where a change goes, and how to check it
+- [Troubleshooting](docs/troubleshooting.md)
 
-| File | Runs for |
-| --- | --- |
-| `env` | Every shell, scripts included |
-| `login` | Login shells |
-| `interactive` | Shells with a prompt |
-| `logout` | The end of a login shell |
-
-## ✏️ Changes
-
-- Put something in `shell/` when every shell can use it, otherwise in the
-  directory of its shell.
-- A new module in a `mods/` directory needs a `ssource` line in the
-  `interactive` file beside it.
-- Programs write most of what is in `fish/` and `nushell/`, so Git ignores both.
-  Where they exist, `bootstrap.sh` links them to `~/.config`.
-- Format with `shfmt -w .`, which reads the tabs and each shell's dialect from
-  [`.editorconfig`](.editorconfig).
-- Settings for one machine go in `shell/local.env`, which Git ignores.
-
-### Zsh completions
-
-Programs generate their own, so Git ignores them. To add or update one, with
-`jira` as the example:
+## 📦 In your scripts
 
 ```sh
-mkdir -p ~/.config/shells/zsh/completions
-jira completion zsh >~/.config/shells/zsh/completions/_jira
-rm -f ~/.cache/zcompdump
+#!/bin/sh
+. include.sh
+include log color
+
+status_info 'Starting'
+log_error 'No such file'
 ```
 
 ## ⚖️ License

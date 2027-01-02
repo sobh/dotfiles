@@ -42,7 +42,7 @@ autoload -U add-zsh-hook
 # Enable bash completion compatibility
 autoload bashcompinit && bashcompinit
 # Put the generated completions on fpath before compinit, so that it finds
-# them. The README has the command that writes them; Git ignores them.
+# them. Git ignores them; docs/interactive.md has the command that writes them.
 fpath=("$XDG_CONFIG_HOME/shells/zsh/completions" $fpath)
 # Autoload compinit and initialise completion. Cache the dump and skip the
 # (slow) security audit + rebuild unless the dump is older than 24h. This keeps
