@@ -1,8 +1,0 @@
-#!/bin/bash
-# vim: filetype=bash
-#
-# Description:  bash env shell startup.
-#
-# Scripts read this through $BASH_ENV, which shell/env sets.
-
-. $HOME/.config/shells/shell/env

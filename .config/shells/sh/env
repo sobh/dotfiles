@@ -1,9 +1,0 @@
-#!/bin/sh
-# vim: filetype=sh
-#
-# Description:	sh environment shell startup.
-#
-# sh has no file that every shell reads: only login shells get here, through
-# ~/.profile. Their children inherit the result.
-
-. $HOME/.config/shells/shell/env

@@ -1,7 +1,0 @@
-#!/bin/sh
-#
-# Description:	Login shells of sh read this file. bash has ~/.bash_profile, and
-#		would fall back to this one without it.
-
-. "$HOME/.config/shells/sh/env"
-. "$HOME/.config/shells/sh/login"

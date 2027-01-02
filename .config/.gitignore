@@ -1,6 +1,10 @@
 # Paths here are relative to .config/. A leading "/" matches only at this level.
 # Everything outside .config/ is in ../.gitignore.
 
+# ==== Repositories of their own ===============================================
+# bootstrap.sh clones it from https://github.com/sobh/shells
+/shells/
+
 # ==== Keys, tokens, and logins ================================================
 /FortiClient/
 /acli/

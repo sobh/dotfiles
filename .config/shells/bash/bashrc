@@ -1,8 +1,0 @@
-#!/bin/bash
-#
-# Description:	Interactive bash shells that are not login shells read this.
-#		bash also reads it for a command that sshd runs; then
-#		bash/interactive returns at once.
-
-. "$HOME/.config/shells/bash/env"
-. "$HOME/.config/shells/bash/interactive"
