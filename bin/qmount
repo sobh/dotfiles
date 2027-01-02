@@ -7,7 +7,8 @@
 #
 
 #---- Includes -----------------------------------------------------------------
-. $HOME/lib/sh/log.sh
+. include.sh
+include log
 
 #---- Constatns ----------------------------------------------------------------
 BINNAME=$(basename $0)
@@ -31,19 +32,19 @@ getdoas()
 #---- Main ---------------------------------------------------------------------
 DOAS=$(getdoas)
 if [ -z $DOAS ] ; then
-	error "Unable to find a supported privilege escalation command, (i.e. doas, sudo)."
+	status_error "Unable to find a supported privilege escalation command, (i.e. doas, sudo)."
 	exit 1
 fi
 
 # Usage error checks
 if [ $# -ne 1 ]; then
-	error "$BINNAME takes exactly 1 argument."
+	status_error "$BINNAME takes exactly 1 argument."
 	usage
 	exit 1
 fi
 
 if [ ! -b "$ARG_DEVICE" ]; then
-	error "$ARG_DEVICE is not a block device."
+	status_error "$ARG_DEVICE is not a block device."
 	usage
 	exit 1
 fi
@@ -52,7 +53,7 @@ fi
 mnt_dir="/media/$(basename $ARG_DEVICE)"
 $DOAS mkdir $mnt_dir >/dev/null 2>&1
 if [ "$($DOAS ls -A $mnt_dir)" ]; then
-	error "The '$mn_dir' already exists, and is not empty. Is the device alreay mounted?"
+	status_error "The '$mn_dir' already exists, and is not empty. Is the device alreay mounted?"
 	exit 1
 fi
 

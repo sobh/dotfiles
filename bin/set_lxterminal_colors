@@ -3,8 +3,8 @@
 #
 
 #---- Load Libraries -----------------------------------------------------------
-libs=${XDG_LOCAL_HOME:-$HOME/.local}/lib/sh
-. $libs/config.sh	    # Manipulate Configuration files
+. include.sh
+include config # Manipulate configuration files
 
 #---- Parameters ---------------------------------------------------------------
 lxt_cfg=${XDG_CONFIG_HOME:-$HOME/.config}/lxterminal/lxterminal.conf

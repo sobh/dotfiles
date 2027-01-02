@@ -27,6 +27,10 @@ export XDG_STATE_HOME=$XDG_LOCAL_HOME/state # User-specific State Data (analogou
 export ENV=$XDG_CONFIG_HOME/shells/sh/interactive
 export BASH_ENV=$XDG_CONFIG_HOME/shells/bash/env
 
+# ==== Library =================================================================
+# The functions for scripts; see lib/include.sh
+export LIBSH=$XDG_CONFIG_HOME/shells/lib
+
 # Load Environment manipulation functions
 . $XDG_CONFIG_HOME/shells/shell/env_functions
 

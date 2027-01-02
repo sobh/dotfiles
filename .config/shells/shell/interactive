@@ -29,6 +29,10 @@ export GPG_TTY=$(tty)
 alias \
 	e='$EDITOR'
 
+# ==== Library =================================================================
+# include: load files of lib/ by name, as in "include color"
+ssource $LIBSH/include.sh
+
 # ==== Modules =================================================================
 
 # ---- Code --------------------------------------------------------------------

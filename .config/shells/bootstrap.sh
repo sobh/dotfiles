@@ -3,8 +3,9 @@
 #
 # Description:
 #   Link this shell configuration into the home directory: ~/.config/shells,
-#   the startup files of sh, bash, and zsh, and the directories of fish and
-#   Nushell where this machine has them. Running it again is safe.
+#   the startup files of sh, bash, and zsh, include.sh in ~/.local/bin, and the
+#   directories of fish and Nushell where this machine has them. Running it
+#   again is safe.
 #
 # Usage:
 #   {{SCRIPT}} [-n] [-b] [-h]
@@ -82,6 +83,7 @@ startup_links=$(
 		.zshrc        .config/shells/zsh/interactive
 		.zlogin       .config/shells/zsh/login
 		.zlogout      .config/shells/zsh/logout
+		.local/bin/include.sh ../../.config/shells/lib/include.sh
 	EOF
 )
 
