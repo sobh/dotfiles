@@ -1,0 +1,15 @@
+#!/bin/sh
+# vim: filetype=sh
+#
+# Description:	Universal shell logout script.
+#
+
+# When leaving the console, clear the screen to increase privacy
+if [ "$SHLVL" = 1 ]; then
+	command -v clear >/dev/null 2>&1 && clear
+fi
+
+# Kill the ssh-agent only if this shell started it in the 'login' script
+if [ -n "$_started_ssh_agent" ]; then
+	kill "$_started_ssh_agent"
+fi

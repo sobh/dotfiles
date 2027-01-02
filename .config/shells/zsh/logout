@@ -1,0 +1,7 @@
+#!/bin/zsh
+# vim: filetype=zsh
+#
+# Description: zsh logout startup script.
+#
+
+. $HOME/.config/shells/shell/logout

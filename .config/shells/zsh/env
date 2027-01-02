@@ -1,0 +1,10 @@
+#!/bin/zsh
+# vim: filetype=zsh
+#
+# Description: zsh env startup script.
+#
+
+. $HOME/.config/shells/shell/env
+
+# Use POSIX format for timing function
+export TIMEFMT=$'\nreal\t%E\nuser\t%U\nsys\t%S'

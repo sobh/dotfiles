@@ -1,0 +1,10 @@
+#!/bin/bash
+# vim: filetype=bash
+#
+# Description:  bash login shell startup.
+#
+
+. $HOME/.config/shells/shell/login
+
+# Start X
+#[[ -z $DISPLAY && $XDG_VTNR -eq 1 ]] && exec startx

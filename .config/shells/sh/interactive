@@ -1,0 +1,7 @@
+#!/bin/sh
+# vim: filetype=sh
+#
+# Description:	sh interactive shell startup.
+#
+
+. $HOME/.config/shells/shell/interactive

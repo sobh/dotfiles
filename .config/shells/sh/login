@@ -1,0 +1,6 @@
+#!/bin/sh
+# vim: filetype=sh
+#
+# Description:	sh login shell startup.
+
+. $HOME/.config/shells/shell/login

@@ -1,0 +1,8 @@
+#!/bin/sh
+#
+# WARNING: if you delete .bash_profile, this file becomes part of bash's startup
+# sequence, which means this file suddenly has to cater for two different
+# shells.
+
+. $HOME/.config/shells/sh/env
+. $HOME/.config/shells/sh/login
