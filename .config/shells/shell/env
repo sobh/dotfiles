@@ -22,21 +22,15 @@ export XDG_DATA_HOME=$XDG_LOCAL_HOME/share  # User-specific Data Directory (anal
 export XDG_STATE_HOME=$XDG_LOCAL_HOME/state # User-specific State Data (analogous to /var/lib).
 
 # ==== Bash ====================================================================
-#echo "Executing: shell env startup."
-# We need to set $ENV so that if you use shell X as your login shell,
-# and then start "sh" as a non-login interactive shell the startup scripts will
-# correctly run.
+# The files that sh and bash read when they start without being a login shell:
+# ENV for an interactive sh, BASH_ENV for a bash script.
 export ENV=$XDG_CONFIG_HOME/shells/sh/interactive
-
-# We also need to set BASH_ENV, which is run for *non-interactive* shells.
-# (unlike $ENV, which is for interactive shells)
 export BASH_ENV=$XDG_CONFIG_HOME/shells/bash/env
 
 # Load Environment manipulation functions
 . $XDG_CONFIG_HOME/shells/shell/env_functions
 
 # ==== Personal Info ===========================================================
-# Personal information
 export NAME='Mohamed Sobh'
 
 # ==== Default Applications ====================================================
@@ -94,6 +88,6 @@ pathappend "$HOME/.cargo/bin" PATH
 # ---- Go ----------------------------------------------------------------------
 command -v go >/dev/null 2>&1 && pathappend "$(go env GOBIN)" PATH
 
-# The current directory should never be in $PATH
+# Never run programs from the current directory just by name
 pathremove . PATH
 pathremove "" PATH

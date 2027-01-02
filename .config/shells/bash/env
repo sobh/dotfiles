@@ -3,7 +3,6 @@
 #
 # Description:  bash env shell startup.
 #
-# WARNING: this will $BASH_ENV to get a correct startup sequence
+# Scripts read this through $BASH_ENV, which shell/env sets.
 
-#echo "Executing: bash env shell startup."
 . $HOME/.config/shells/shell/env

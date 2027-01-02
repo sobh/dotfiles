@@ -3,7 +3,7 @@
 #
 # Description:	Universal login shell-startup.
 #
-# Put your environment variables here
+# For what runs once per session; variables go in env
 #
 
 # Load Linux Console colors

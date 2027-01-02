@@ -3,7 +3,7 @@
 #
 # Description:	Universal interactive shell-startup.
 #
-# put your aliases here
+# For what only a shell with a prompt needs
 #
 
 # If not running interactively, don't do anything
