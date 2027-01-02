@@ -1,20 +1,43 @@
+# Rules for .config/ are in .config/.gitignore.
+
+# ==== Anywhere ================================================================
 **.cache
-.config/Insomnia
-.config/autostart
-.config/chromium
-.config/Code - OSS/*
-!.config/Code - OSS/User
-.config/dconf
-.config/galculator
-.config/htop
-.config/l3afpad
-.config/menus
+*.keyring
+COMMIT_MSG.md
 lazy-lock.json
+
+# ==== Work: accounts, tickets, and hosts ======================================
+bin/PR_DESC.md
+bin/jira/*.adf
+bin/jira/JIRA_*
+scripts/aws/
+
+# ==== .local ==================================================================
 # XDG_STATE_HOME: generated and per-machine state (theme, fonts, history)
 .local/state/
-.local/lib/python*
 .local/bin/uimp
 .local/bin/w3imp
+.local/lib/python*
+
+# Private: keys, sessions, history, and recent projects
+.local/share/QGIS/
+.local/share/Trash/
+.local/share/app.yaak.desktop/
+.local/share/direnv/
+.local/share/gk/
+.local/share/gnucash/
+.local/share/ijq/
+.local/share/keyrings/
+.local/share/kiro-cli/
+.local/share/opencode/
+.local/share/qBittorrent/
+.local/share/qutebrowser/
+.local/share/task/
+.local/share/vitest/
+.local/share/vscode-sqltools/
+.local/share/zed/
+
+# Generated or per-machine
 .local/share/applications/chrom*
 .local/share/containers
 .local/share/desktop-directories
@@ -25,14 +48,6 @@ lazy-lock.json
 .local/share/recently-used.xbel
 .local/share/xorg
 .local/share/zathura
+
+# ==== Vim =====================================================================
 .vim/plugged
-
-# Work-specific sync config (Jira site, account, token command)
-.config/bugwarrior/
-
-# qutebrowser: personal data, UI-saved settings, and caches (config.py is
-# tracked)
-.config/qutebrowser/autoconfig.yml
-.config/qutebrowser/bookmarks/
-.config/qutebrowser/quickmarks
-.config/qutebrowser/__pycache__/

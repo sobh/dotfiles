@@ -1,0 +1,113 @@
+# Paths here are relative to .config/. A leading "/" matches only at this level.
+# Everything outside .config/ is in ../.gitignore.
+
+# ==== Keys, tokens, and logins ================================================
+/FortiClient/
+/acli/
+/antigravity/
+/configstore/
+/cursor/
+/gh/hosts.yaml
+/gh/hosts.yml
+/gopass/
+/keepassxc/
+/lazyjira/
+/opencode/service.json
+/pulse/
+
+# ==== Identities and private hosts ============================================
+# git: identities, work path, and machine id
+/git/config
+/git/work
+# stead: private host names
+/stead/inventory
+
+# ==== Work: sites, accounts, tickets, and recent projects =====================
+/.jira/
+/ai-backups/
+/ai/skills/.trash/
+/ai/skills/synced/
+/atac/
+/bugwarrior/
+/daily-brief/
+/freshworks/
+/geany/
+/intelephense/
+/jiratui/
+/kcachegrindrc
+/kdiff3rc
+/pr-first-review/
+/pr-review-queue/
+
+# ==== Tracked in part =========================================================
+# Code - OSS and vscode: only the User settings
+/Code - OSS/*
+!/Code - OSS/User
+/vscode/*
+!/vscode/User/
+/vscode/User/History/
+/vscode/User/globalStorage/
+/vscode/User/workspaceStorage/
+
+# qutebrowser: all but personal data, UI-saved settings, and caches
+/qutebrowser/__pycache__/
+/qutebrowser/autoconfig.yml
+/qutebrowser/bookmarks/
+/qutebrowser/quickmarks
+
+# syncthing: only the ignore lists, not the keys and devices
+/syncthing/*
+!/syncthing/ignore/
+
+# ==== Browsers ================================================================
+/BraveSoftware/
+/Microsoft*/**
+/chromium
+/chromium-headless/
+/google-chrome/
+/microsoft-edge/
+/netsurf/
+/opera/
+/vivaldi/
+
+# ==== Apps that keep cookies, sessions, or history beside their settings ======
+/Antigravity/
+/Claude*/
+/Code/
+/Cursor/
+/DbGate/
+/Insomnia
+/Kiro/
+/MongoDB Compass*/
+/NoSQLBooster for MongoDB/
+/Slack/
+/bruno/
+/dbgate/
+/go/telemetry/
+/obsidian/
+/orca/
+/qBittorrent/
+/teams/
+/vscode-sqltools/
+
+# ==== Local settings and generated files ======================================
+/act/
+/autostart
+/calcurse/
+/calibre/
+/composer/
+/containers/
+/dconf
+/evince/
+/fish
+/font-manager/
+/fontforge/
+/galculator
+/QtProject*
+/gedit/
+/gittyup.github.com/
+/htop
+/l3afpad
+/menus
+/nushell
+/vimgolf
